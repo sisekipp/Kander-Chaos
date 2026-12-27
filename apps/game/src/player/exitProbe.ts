@@ -30,6 +30,9 @@ export function exitIsFree(
     if (ray.hasHit) return false;
   }
   const top = new Vector3(c.x, groundY + 2.2, c.z);
-  engine.raycastToRef(top, new Vector3(c.x, groundY + 0.3, c.z), ray, { ignoreBody: vehicleBody, collideWith: BLOCKING });
+  engine.raycastToRef(top, new Vector3(c.x, groundY + 0.3, c.z), ray, {
+    ignoreBody: vehicleBody,
+    collideWith: BLOCKING,
+  });
   return !ray.hasHit; // nichts direkt über dem Boden (z. B. anderes Fahrzeug)
 }
