@@ -99,7 +99,14 @@ test('Hubschrauber prallt am Roche-Turm ab', async ({ page }) => {
     kc.getGame().camera.alpha = -hd - Math.PI / 2;
     const start = Math.hypot(h.state.x - lm.x, h.state.z - lm.z);
     kc.input.moveY = 1;
-    for (let k = 0; k < 40; k++) await new Promise((res) => setTimeout(res, 150));
+    // fliegen, bis er 1,5 s lang nicht mehr vorankommt (langsame Testrechner brauchen länger als 6 s)
+    let last = start;
+    for (let k = 0, still = 0; k < 270 && (k < 40 || still < 10); k++) {
+      await new Promise((res) => setTimeout(res, 150));
+      const d = Math.hypot(h.state.x - lm.x, h.state.z - lm.z);
+      still = Math.abs(d - last) < 0.05 ? still + 1 : 0;
+      last = d;
+    }
     kc.input.moveY = 0;
     const half = Math.min(
       ...[0, 1].map((a) => Math.max(...lm.footprint.filter((_: number, i: number) => i % 2 === a).map(Math.abs))),

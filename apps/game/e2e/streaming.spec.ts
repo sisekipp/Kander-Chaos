@@ -32,16 +32,17 @@ test('Streaming lässt nach Hin- und Rückfahrt keine Meshes, Knoten oder Geomet
   await waitPlayable(page);
   await settle(page);
   const before = await counts(page);
+  const home = await page.evaluate(() => {
+    const p = (window as any).__kc.getWorld().player.position;
+    return { x: p.x, z: p.z };
+  });
   await page.evaluate(() => {
     const w = (window as any).__kc.getWorld();
     w.player.teleport(w.index.spawn.x + 2500, w.index.spawn.z + 1500);
   });
   await settle(page);
   const far = await counts(page);
-  await page.evaluate(() => {
-    const w = (window as any).__kc.getWorld();
-    w.player.teleport(w.index.spawn.x, w.index.spawn.z);
-  });
+  await page.evaluate((home) => (window as any).__kc.getWorld().player.teleport(home.x, home.z), home);
   await settle(page);
   const after = await counts(page);
   console.log(JSON.stringify({ before, far, after }));
