@@ -1,7 +1,4 @@
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
-import { FxaaPostProcess } from '@babylonjs/core/PostProcesses/fxaaPostProcess';
-import { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator';
-import '@babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent';
 import type { WorldIndex } from '@kandern/world-format';
 import type { Game } from '../engine/Game.ts';
 import { enableHavok, releaseHavok } from '../engine/physics/havok.ts';
@@ -18,9 +15,13 @@ import { PlayerController } from '../player/PlayerController.ts';
 import { RouteFollower } from '../player/route.ts';
 import { FAST_SPEED } from '../player/constants.ts';
 import { createWorldMaterials, type WorldMaterials } from './worldMaterials.ts';
+import { ViewEffects } from './viewEffects.ts';
 import { TileManager } from './tiles/TileManager.ts';
 import { LandmarkLayer } from './landmarks/LandmarkLayer.ts';
 import type { LandmarkInfo } from './landmarks/placement.ts';
+import { MapLayer } from './map/MapLayer.ts';
+import { PROBE_START } from './probe/area.ts';
+import { StreetWalkers } from '../npc/street/StreetWalkers.ts';
 import { WorkerPool } from './WorkerPool.ts';
 import { createPanorama } from './panorama.ts';
 import { flightRoute } from '../fly/autopilot.ts';
@@ -50,8 +51,10 @@ export class World {
   readonly fx: Particles;
   readonly props: PropSystem | null;
   readonly landmarks: LandmarkLayer;
-  private fxaa: FxaaPostProcess | null = null;
-  private shadows: ShadowGenerator | null = null;
+  /** Kartenbilder für die Minikarte. */
+  readonly map: MapLayer;
+  readonly walkers: StreetWalkers | null;
+  private readonly effects: ViewEffects;
 
   static async create(
     game: Game,
@@ -78,7 +81,7 @@ export class World {
     const packs = await createPackSource(index, WORLD_URL).catch(() => null);
     const models = getModels();
     if (models) await attachRemoteModels(models, index.buildVersion).catch(() => {});
-    return new World(game, index, places, physics, opts.start ?? fromSave ?? index.spawn, landmarks, helipads, packs);
+    return new World(game, index, places, physics, opts.start ?? fromSave ?? PROBE_START, landmarks, helipads, packs);
   }
 
   private constructor(
@@ -86,13 +89,14 @@ export class World {
     readonly index: WorldIndex,
     readonly places: Place[],
     readonly physics: boolean,
-    start: { x: number; z: number },
+    start: { x: number; z: number; yaw?: number },
     landmarkList: LandmarkInfo[] = [],
     helipads: HelipadInfo[] = [],
     packs: PackSource | null = null,
   ) {
     const scene = game.scene;
     this.materials = createWorldMaterials(scene);
+    this.effects = new ViewEffects(game, this.materials);
     this.pool = new WorkerPool();
     ({ tiles: this.tiles, landmarks: this.landmarks } = createTiles(
       game,
@@ -103,6 +107,9 @@ export class World {
       landmarkList,
       packs,
     ));
+    this.map = new MapLayer(index.tileSize);
+    this.tiles.addLayer(this.map);
+    this.tiles.surfaceLift = (x, z) => this.map.liftAt(x, z);
     this.debug = new DebugLines(scene);
     if (physics) this.unsubs.push(enableFixedPhysicsSteps(scene));
     this.unsubs.push(useGameStore.subscribe((st) => (this.debug.enabled = st.debugPhysics)));
@@ -119,10 +126,13 @@ export class World {
     this.panorama = createPanorama(scene, scene.fogColor);
     void FarView.load(scene, WORLD_URL, landmarkList).then((f) => (this.disposedFar ? f?.dispose() : (this.far = f)));
     this.player = new PlayerController(scene, game.camera, this.tiles, new Vector3(start.x, 0, start.z), physics);
+    if (start.yaw !== undefined) this.player.face(start.yaw);
     this.player.vehicles = this.vehicles;
     this.unsubs.push(useGameStore.subscribe((st) => (this.player.simpleDriving = st.simpleDriving)));
     this.player.simpleDriving = useGameStore.getState().simpleDriving;
     this.heli = new HeliSystem(scene, this.tiles, this.player, getModels(), helipads, this.worldBounds());
+    const models = getModels();
+    this.walkers = models ? new StreetWalkers(scene, models, this.tiles) : null;
     if (packs)
       this.border = new RegionBorder(this.tiles, index.tileSize, this.player, this.heli, () =>
         this.fly?.flying ? this.fly.controllerState : null,
@@ -191,6 +201,8 @@ export class World {
     this.player.update(dt);
     this.border?.update(dt);
     this.vehicles?.update(p.x, p.z);
+    const car = this.player.vehicle;
+    this.walkers?.update(dt, { foot: car ? null : p, car: car ? p : null, carVelocity: v });
     this.props?.update(collectPropActors(this.player, this.vehicles), p.x, p.z, this.player.state.kind === 'walking');
     this.publishPlayState();
     this.budget.update();
@@ -201,6 +213,7 @@ export class World {
     this.far?.frame(dt, focus, (x, z) => this.tiles.tileAt(x, z)?.ring ?? null, this.game, this.panorama.mesh);
     if (focus) this.panorama.follow(focus.x, focus.z, focus.y - 60);
     else this.panorama.follow(p.x, p.z, p.y - 60);
+    this.effects.update(p.x, p.y, p.z);
     this.materials.setFog(this.game.scene.fogStart, this.game.scene.fogEnd);
     this.materials.setTime(performance.now() / 1000);
     this.game.perf.loadedTiles = this.tiles.loadedCount;
@@ -226,23 +239,8 @@ export class World {
   private applyQuality(q: QualitySettings): void {
     this.tiles?.setQuality(q.viewDistance, q.vegetationDensity);
     if (this.fx) this.fx.lowQuality = q.level === 'low';
-    const cam = this.game.camera;
     this.game.camera.maxZ = 2600;
-    if (q.fxaa && !this.fxaa) this.fxaa = new FxaaPostProcess('fxaa', 1.0, cam);
-    if (!q.fxaa && this.fxaa) {
-      this.fxaa.dispose(cam);
-      this.fxaa = null;
-    }
-    if (q.shadows && !this.shadows) {
-      this.shadows = new ShadowGenerator(1024, this.game.sun);
-      this.shadows.usePercentageCloserFiltering = true;
-      for (const m of this.player?.walker.figure.meshes ?? [])
-        if (!m.name.includes('shadow')) this.shadows.addShadowCaster(m);
-    }
-    if (!q.shadows && this.shadows) {
-      this.shadows.dispose();
-      this.shadows = null;
-    }
+    this.effects.apply(q);
   }
 
   /** Startet eine reproduzierbare Messfahrt über Ortsnamen (kinematisch, 80 km/h). */
@@ -267,6 +265,7 @@ export class World {
     this.player.dispose();
     this.vehicles?.dispose();
     this.props?.dispose();
+    this.walkers?.dispose();
     this.heli.dispose();
     this.landmarks.dispose();
     this.fx.dispose();
@@ -278,8 +277,7 @@ export class World {
     this.disposedFar = true;
     this.far?.dispose();
     this.materials.dispose();
-    this.fxaa?.dispose(this.game.camera);
-    this.shadows?.dispose();
+    this.effects.dispose();
     if (this.physics) releaseHavok(this.game.scene);
   }
 }

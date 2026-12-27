@@ -5,18 +5,18 @@
 export type RGB = [number, number, number];
 
 /** Richtung, in die das Sonnenlicht fällt (normiert, zeigt nach unten). */
-export const SUN_DIR: RGB = normalize([-0.5, -0.75, 0.4]);
-export const SUN_COLOR: RGB = [1.0, 0.96, 0.88];
+export const SUN_DIR: RGB = normalize([0.64, -0.62, 0.45]);
+export const SUN_COLOR: RGB = [1.3, 1.13, 0.86];
 /** Hemisphärenlicht: Himmel oben, Boden unten. */
-export const SKY_LIGHT: RGB = [0.6, 0.66, 0.74];
-export const GROUND_LIGHT: RGB = [0.4, 0.37, 0.31];
+export const SKY_LIGHT: RGB = [0.5, 0.57, 0.68];
+export const GROUND_LIGHT: RGB = [0.42, 0.38, 0.32];
 /** Himmelsverlauf: Zenit und Horizont (= Nebelfarbe). */
-export const ZENITH: RGB = [0.33, 0.55, 0.84];
-export const HORIZON: RGB = [0.74, 0.83, 0.9];
+export const ZENITH: RGB = [0.2, 0.42, 0.74];
+export const HORIZON: RGB = [0.78, 0.82, 0.83];
 /** Farbe des Sonnenglühens am Himmel. */
 export const SUN_GLOW: RGB = [1, 0.93, 0.78];
 /** Wrap-Anteil der Sonne: Schattenseiten bleiben aufgehellt statt schwarz. */
-export const WRAP = 0.35;
+export const WRAP = 0.12;
 
 export function normalize(v: RGB): RGB {
   const l = Math.hypot(v[0], v[1], v[2]) || 1;

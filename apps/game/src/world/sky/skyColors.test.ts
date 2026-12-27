@@ -37,8 +37,9 @@ describe('Farben und Kurven', () => {
     const l = Math.hypot(sunFacing[0], sunFacing[2]);
     const c = shade([0.95, 0.94, 0.9], [sunFacing[0] / l, 0, sunFacing[2] / l], 10, 400, 1500);
     // Zum Vergleich: ACES landet bei gleicher Eingangshelligkeit bei etwa 0,75 (Grauschleier)
-    expect(lum(c)).toBeGreaterThan(0.85);
-    expect(Math.min(...c)).toBeGreaterThan(0.75);
+    expect(lum(c)).toBeGreaterThan(0.8);
+    // Warme Sonne: Blau darf etwas zurückbleiben, aber nicht vergilben
+    expect(Math.min(...c)).toBeGreaterThan(0.6);
   });
 
   it('Schattenseite ist dunkler, aber nicht schwarz (Wrap + Hemisphäre)', () => {
@@ -48,7 +49,7 @@ describe('Farben und Kurven', () => {
     expect(lum(lit)).toBeGreaterThan(0.35);
     expect(lum(lit)).toBeLessThan(lum(lightAt([0, 1, 0])));
     expect(wrapDiffuse(-1)).toBe(0);
-    expect(wrapDiffuse(0)).toBeGreaterThan(0.2);
+    expect(wrapDiffuse(0)).toBeGreaterThan(0.05);
   });
 
   it('Nebel endet genau in der Horizontfarbe', () => {

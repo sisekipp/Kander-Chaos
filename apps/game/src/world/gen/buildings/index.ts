@@ -13,6 +13,7 @@ import { FACADE_OF, Facade, ROOF_COLORS, WALL_COLORS, idRandom, pick, type RGB }
 import { addPitchedRoof } from './roofs.ts';
 import { addWalls, flatCap, shade, type V3 } from './walls.ts';
 import { buildingDetails } from './details.ts';
+import { addStreetFront, streetFront, type Origin } from './streetFront.ts';
 import { addChurchTower, naveRoofHeight, towerHeight } from './church.ts';
 
 export interface BuildingGenOptions {
@@ -40,9 +41,10 @@ export function buildBuildings(tile: TileData, opts: BuildingGenOptions): Geomet
   const lod = tile.lods[0];
   const ground = (x: number, z: number) =>
     sampleHeight(tile, lod, Math.min(tile.size, Math.max(0, x)), Math.min(tile.size, Math.max(0, z)));
+  const origin = { x: tile.tx * tile.size, z: tile.tz * tile.size };
   const towers = new Map((tile.details?.churchTowers ?? []).map((t) => [t.buildingId, t]));
   for (const b of tile.buildings)
-    if (!opts.skip?.has(b.id)) addBuilding(g, b, ground, opts, tile.roads, towers.get(b.id));
+    if (!opts.skip?.has(b.id)) addBuilding(g, b, ground, opts, tile.roads, towers.get(b.id), origin);
   return g.build();
 }
 
@@ -53,6 +55,8 @@ export function addBuilding(
   opts: BuildingGenOptions,
   roads: Road[] = [],
   tower?: ChurchTower,
+  /** Weltlage der Kachelecke: nur damit entstehen Straßenfronten im Ortskern. */
+  origin?: Origin,
 ): void {
   const o = b.outline;
   const n = o.length / 2;
@@ -61,16 +65,24 @@ export function addBuilding(
   for (let i = 0; i < n; i++) gMin = Math.min(gMin, ground(o[i * 2], o[i * 2 + 1]));
   const base = gMin - 0.6; // leicht eingesunken -> kein Schweben am Hang
   const top = gMin + b.wallHeight;
-  const wall = pick(WALL_COLORS[b.type], idRandom(b.id, 1));
-  const facade = opts.simple ? Facade.Plain : FACADE_OF[b.type];
+  const front = !opts.simple && origin ? streetFront(b, origin) : null;
+  // Glasbänder passen nicht in den alten Ortskern
+  // und Fachwerk ist dort die Ausnahme, die meisten Häuser sind verputzt
+  const plaster =
+    front?.core &&
+    (b.type === BuildingType.Commercial || (b.type === BuildingType.HalfTimbered && idRandom(b.id, 20) > 0.35));
+  const type = plaster ? BuildingType.Residential : b.type;
+  const wall = pick(WALL_COLORS[type], idRandom(b.id, 1));
+  const facade = opts.simple ? Facade.Plain : FACADE_OF[type];
   const levelH = b.wallHeight / Math.max(1, b.levels);
   const det = opts.simple ? null : buildingDetails(b, roads);
   // Ladenfarbe im Fassadencode (Fassade + 100 · Farbe), Shader dekodiert
   const uv2: [number, number] = [facade + 100 * (det?.shutters ?? 0), levelH];
-  const bottomCol = shade(wall, 0.62); // eingebackene Umgebungsverdeckung am Boden
+  const bottomCol = shade(wall, 0.85); // eingebackene Umgebungsverdeckung am Boden
   const topCol = wall;
 
-  addWalls(g, o, base, top, gMin, bottomCol, topCol, uv2);
+  addWalls(g, o, base, top, gMin, bottomCol, topCol, uv2, front?.shops);
+  if (front?.core && b.type !== BuildingType.Church && b.wallHeight > 3.2) addStreetFront(g, b, front, gMin, top, wall);
   if (det?.doorWall != null) addDoor(g, o, det.doorWall, ground);
 
   const rc = roofColor(b);
@@ -96,7 +108,7 @@ export function addBuilding(
     );
     return;
   }
-  addPitchedRoof(g, b, obb, top, rc, wall, levelH, det?.chimney ?? null);
+  addPitchedRoof(g, b, obb, top, rc, wall, levelH, det?.chimney ?? null, facade === Facade.HalfTimbered);
 }
 
 const DOOR_WIDTH = 1.1;

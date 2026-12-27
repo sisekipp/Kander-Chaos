@@ -1,11 +1,11 @@
 import { ImageUtils, type Document } from '@gltf-transform/core';
 import type { ModelKind } from './registry.ts';
 
-/** Dreiecksgrenzen je Art (Design: Figur 3.000, Auto ≤ 2.500, Prop ≤ 600, Wahrzeichen ≤ 8.000). */
+/** Dreiecksgrenzen je Art (Design: Figur 3.500, Auto ≤ 7.500 (runde Karosserien), Prop ≤ 600, Wahrzeichen ≤ 8.000). */
 export const TRIANGLE_LIMITS: Record<ModelKind, number> = {
-  figure: 3000,
-  npc: 3000,
-  vehicle: 2500,
+  figure: 3500,
+  npc: 3500,
+  vehicle: 7500,
   prop: 600,
   landmark: 8000,
 };

@@ -31,6 +31,9 @@ COLORS = {
     "indicator": (0.98, 0.60, 0.10),
 }
 
+# Kanten unter diesem Winkel (Grad) werden weich schattiert; Autos sind rund, 0 = alles kantig
+SMOOTH = 38
+
 groups = {}
 
 
@@ -153,7 +156,7 @@ def export(name):
         o = bpy.context.object
         o.name = gname
         o.data.name = gname
-        bpy.ops.object.shade_flat()
+        bpy.ops.object.shade_smooth_by_angle(angle=math.radians(SMOOTH))
         tris += sum(len(p.vertices) - 2 for p in o.data.polygons)
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.export_scene.gltf(filepath=f"{OUT}/{name}.glb", export_format="GLB", use_selection=True, export_apply=True)

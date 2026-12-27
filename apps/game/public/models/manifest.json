@@ -5,7 +5,7 @@
       "id": "ad-column",
       "kind": "prop",
       "file": "ad-column.glb",
-      "bytes": 13304,
+      "bytes": 10612,
       "triangles": 600,
       "zones": [],
       "parts": []
@@ -14,7 +14,7 @@
       "id": "bench-park",
       "kind": "prop",
       "file": "bench-park.glb",
-      "bytes": 6048,
+      "bytes": 3692,
       "triangles": 108,
       "zones": [],
       "parts": []
@@ -23,7 +23,7 @@
       "id": "bike-city",
       "kind": "vehicle",
       "file": "bike-city.glb",
-      "bytes": 41904,
+      "bytes": 34520,
       "triangles": 1772,
       "zones": ["paint"],
       "parts": ["detach_basket", "detach_mudguard_back", "detach_mudguard_front", "detach_rack"],
@@ -55,7 +55,7 @@
       "id": "bike-mtb",
       "kind": "vehicle",
       "file": "bike-mtb.glb",
-      "bytes": 34608,
+      "bytes": 27160,
       "triangles": 1528,
       "zones": ["paint"],
       "parts": ["detach_bottle", "detach_seatclamp"],
@@ -96,7 +96,7 @@
       "id": "bin-street",
       "kind": "prop",
       "file": "bin-street.glb",
-      "bytes": 5020,
+      "bytes": 3752,
       "triangles": 120,
       "zones": [],
       "parts": []
@@ -105,7 +105,7 @@
       "id": "bollard",
       "kind": "prop",
       "file": "bollard.glb",
-      "bytes": 7748,
+      "bytes": 5232,
       "triangles": 204,
       "zones": [],
       "parts": []
@@ -114,7 +114,7 @@
       "id": "bush-round",
       "kind": "prop",
       "file": "bush-round.glb",
-      "bytes": 8308,
+      "bytes": 5916,
       "triangles": 120,
       "zones": [],
       "parts": []
@@ -123,7 +123,7 @@
       "id": "bush-tall",
       "kind": "prop",
       "file": "bush-tall.glb",
-      "bytes": 6492,
+      "bytes": 5244,
       "triangles": 100,
       "zones": [],
       "parts": []
@@ -132,9 +132,9 @@
       "id": "car-compact",
       "kind": "vehicle",
       "file": "car-compact.glb",
-      "bytes": 51872,
-      "triangles": 2084,
-      "zones": ["paint"],
+      "bytes": 90504,
+      "triangles": 6808,
+      "zones": ["glass", "paint"],
       "parts": [
         "detach_bumper_back",
         "detach_bumper_front",
@@ -146,33 +146,33 @@
       "vehicle": {
         "vehicleKind": 0,
         "type": "Kompaktwagen",
-        "box": [2.14, 1.23, 4.313],
-        "center": [0, 0.915, 0.016],
+        "box": [2.18, 1.29, 4.404],
+        "center": [0, 0.885, 0.016],
         "wheels": [
           {
             "name": "wheel-front-left",
-            "x": 0.762,
+            "x": 0.766,
             "y": 0.32,
             "z": 1.33,
             "radius": 0.32
           },
           {
             "name": "wheel-front-right",
-            "x": -0.762,
+            "x": -0.766,
             "y": 0.32,
             "z": 1.33,
             "radius": 0.32
           },
           {
             "name": "wheel-back-left",
-            "x": 0.762,
+            "x": 0.766,
             "y": 0.32,
             "z": -1.33,
             "radius": 0.32
           },
           {
             "name": "wheel-back-right",
-            "x": -0.762,
+            "x": -0.766,
             "y": 0.32,
             "z": -1.33,
             "radius": 0.32
@@ -184,9 +184,9 @@
       "id": "car-estate",
       "kind": "vehicle",
       "file": "car-estate.glb",
-      "bytes": 52540,
-      "triangles": 2136,
-      "zones": ["paint"],
+      "bytes": 79692,
+      "triangles": 6898,
+      "zones": ["glass", "paint"],
       "parts": [
         "detach_bumper_back",
         "detach_bumper_front",
@@ -198,33 +198,33 @@
       "vehicle": {
         "vehicleKind": 0,
         "type": "Kombi",
-        "box": [2.18, 1.225, 4.773],
-        "center": [0, 0.912, 0.007],
+        "box": [2.22, 1.258, 4.864],
+        "center": [0, 0.874, 0.006],
         "wheels": [
           {
             "name": "wheel-front-left",
-            "x": 0.782,
+            "x": 0.786,
             "y": 0.33,
             "z": 1.42,
             "radius": 0.33
           },
           {
             "name": "wheel-front-right",
-            "x": -0.782,
+            "x": -0.786,
             "y": 0.33,
             "z": 1.42,
             "radius": 0.33
           },
           {
             "name": "wheel-back-left",
-            "x": 0.782,
+            "x": 0.786,
             "y": 0.33,
             "z": -1.42,
             "radius": 0.33
           },
           {
             "name": "wheel-back-right",
-            "x": -0.782,
+            "x": -0.786,
             "y": 0.33,
             "z": -1.42,
             "radius": 0.33
@@ -236,9 +236,9 @@
       "id": "car-mini",
       "kind": "vehicle",
       "file": "car-mini.glb",
-      "bytes": 50652,
-      "triangles": 1968,
-      "zones": ["paint"],
+      "bytes": 75332,
+      "triangles": 6176,
+      "zones": ["glass", "paint"],
       "parts": [
         "detach_bumper_back",
         "detach_bumper_front",
@@ -250,33 +250,33 @@
       "vehicle": {
         "vehicleKind": 0,
         "type": "Kleinstwagen",
-        "box": [1.94, 1.25, 2.773],
-        "center": [0, 0.925, 0.007],
+        "box": [1.98, 1.325, 2.864],
+        "center": [0, 0.887, 0.006],
         "wheels": [
           {
             "name": "wheel-front-left",
-            "x": 0.652,
+            "x": 0.656,
             "y": 0.29,
             "z": 0.88,
             "radius": 0.29
           },
           {
             "name": "wheel-front-right",
-            "x": -0.652,
+            "x": -0.656,
             "y": 0.29,
             "z": 0.88,
             "radius": 0.29
           },
           {
             "name": "wheel-back-left",
-            "x": 0.652,
+            "x": 0.656,
             "y": 0.29,
             "z": -0.88,
             "radius": 0.29
           },
           {
             "name": "wheel-back-right",
-            "x": -0.652,
+            "x": -0.656,
             "y": 0.29,
             "z": -0.88,
             "radius": 0.29
@@ -288,9 +288,9 @@
       "id": "car-mpv",
       "kind": "vehicle",
       "file": "car-mpv.glb",
-      "bytes": 52260,
-      "triangles": 2120,
-      "zones": ["paint"],
+      "bytes": 91428,
+      "triangles": 6880,
+      "zones": ["glass", "paint"],
       "parts": [
         "detach_bumper_back",
         "detach_bumper_front",
@@ -302,33 +302,33 @@
       "vehicle": {
         "vehicleKind": 0,
         "type": "Familienvan",
-        "box": [2.18, 1.495, 4.653],
-        "center": [0, 1.047, 0.007],
+        "box": [2.22, 1.533, 4.744],
+        "center": [0, 1.006, 0.006],
         "wheels": [
           {
             "name": "wheel-front-left",
-            "x": 0.782,
+            "x": 0.786,
             "y": 0.32,
             "z": 1.45,
             "radius": 0.32
           },
           {
             "name": "wheel-front-right",
-            "x": -0.782,
+            "x": -0.786,
             "y": 0.32,
             "z": 1.45,
             "radius": 0.32
           },
           {
             "name": "wheel-back-left",
-            "x": 0.782,
+            "x": 0.786,
             "y": 0.32,
             "z": -1.45,
             "radius": 0.32
           },
           {
             "name": "wheel-back-right",
-            "x": -0.782,
+            "x": -0.786,
             "y": 0.32,
             "z": -1.45,
             "radius": 0.32
@@ -340,9 +340,9 @@
       "id": "car-pickup",
       "kind": "vehicle",
       "file": "car-pickup.glb",
-      "bytes": 52168,
-      "triangles": 2131,
-      "zones": ["paint"],
+      "bytes": 80524,
+      "triangles": 6829,
+      "zones": ["glass", "paint"],
       "parts": [
         "detach_bumper_back",
         "detach_bumper_front",
@@ -354,33 +354,33 @@
       "vehicle": {
         "vehicleKind": 0,
         "type": "Pickup",
-        "box": [2.28, 1.43, 5.253],
-        "center": [0, 1.135, 0.007],
+        "box": [2.32, 1.58, 5.364],
+        "center": [0, 1.06, 0.016],
         "wheels": [
           {
             "name": "wheel-front-left",
-            "x": 0.832,
+            "x": 0.836,
             "y": 0.38,
             "z": 1.6,
             "radius": 0.38
           },
           {
             "name": "wheel-front-right",
-            "x": -0.832,
+            "x": -0.836,
             "y": 0.38,
             "z": 1.6,
             "radius": 0.38
           },
           {
             "name": "wheel-back-left",
-            "x": 0.832,
+            "x": 0.836,
             "y": 0.38,
             "z": -1.6,
             "radius": 0.38
           },
           {
             "name": "wheel-back-right",
-            "x": -0.832,
+            "x": -0.836,
             "y": 0.38,
             "z": -1.6,
             "radius": 0.38
@@ -392,9 +392,9 @@
       "id": "car-sedan",
       "kind": "vehicle",
       "file": "car-sedan.glb",
-      "bytes": 52068,
-      "triangles": 2100,
-      "zones": ["paint"],
+      "bytes": 78596,
+      "triangles": 6857,
+      "zones": ["glass", "paint"],
       "parts": [
         "detach_bumper_back",
         "detach_bumper_front",
@@ -406,33 +406,33 @@
       "vehicle": {
         "vehicleKind": 0,
         "type": "Limousine",
-        "box": [2.18, 1.201, 4.773],
-        "center": [0, 0.901, 0.007],
+        "box": [2.22, 1.225, 4.864],
+        "center": [0, 0.858, 0.006],
         "wheels": [
           {
             "name": "wheel-front-left",
-            "x": 0.782,
+            "x": 0.786,
             "y": 0.33,
             "z": 1.42,
             "radius": 0.33
           },
           {
             "name": "wheel-front-right",
-            "x": -0.782,
+            "x": -0.786,
             "y": 0.33,
             "z": 1.42,
             "radius": 0.33
           },
           {
             "name": "wheel-back-left",
-            "x": 0.782,
+            "x": 0.786,
             "y": 0.33,
             "z": -1.42,
             "radius": 0.33
           },
           {
             "name": "wheel-back-right",
-            "x": -0.782,
+            "x": -0.786,
             "y": 0.33,
             "z": -1.42,
             "radius": 0.33
@@ -444,9 +444,9 @@
       "id": "car-small",
       "kind": "vehicle",
       "file": "car-small.glb",
-      "bytes": 53328,
-      "triangles": 2084,
-      "zones": ["paint"],
+      "bytes": 90484,
+      "triangles": 6788,
+      "zones": ["glass", "paint"],
       "parts": [
         "detach_bumper_back",
         "detach_bumper_front",
@@ -458,33 +458,33 @@
       "vehicle": {
         "vehicleKind": 0,
         "type": "Kleinwagen",
-        "box": [2.06, 1.22, 3.893],
-        "center": [0, 0.91, 0.026],
+        "box": [2.1, 1.28, 3.984],
+        "center": [0, 0.88, 0.026],
         "wheels": [
           {
             "name": "wheel-front-left",
-            "x": 0.722,
+            "x": 0.726,
             "y": 0.32,
             "z": 1.22,
             "radius": 0.32
           },
           {
             "name": "wheel-front-right",
-            "x": -0.722,
+            "x": -0.726,
             "y": 0.32,
             "z": 1.22,
             "radius": 0.32
           },
           {
             "name": "wheel-back-left",
-            "x": 0.722,
+            "x": 0.726,
             "y": 0.32,
             "z": -1.22,
             "radius": 0.32
           },
           {
             "name": "wheel-back-right",
-            "x": -0.722,
+            "x": -0.726,
             "y": 0.32,
             "z": -1.22,
             "radius": 0.32
@@ -496,9 +496,9 @@
       "id": "car-suv",
       "kind": "vehicle",
       "file": "car-suv.glb",
-      "bytes": 52476,
-      "triangles": 2140,
-      "zones": ["paint"],
+      "bytes": 83696,
+      "triangles": 6842,
+      "zones": ["glass", "paint"],
       "parts": [
         "detach_bumper_back",
         "detach_bumper_front",
@@ -510,33 +510,33 @@
       "vehicle": {
         "vehicleKind": 0,
         "type": "SUV",
-        "box": [2.24, 1.325, 4.573],
-        "center": [0, 1.063, 0.007],
+        "box": [2.28, 1.438, 4.654],
+        "center": [0, 0.984, 0.011],
         "wheels": [
           {
             "name": "wheel-front-left",
-            "x": 0.813,
+            "x": 0.816,
             "y": 0.37,
             "z": 1.36,
             "radius": 0.37
           },
           {
             "name": "wheel-front-right",
-            "x": -0.812,
+            "x": -0.816,
             "y": 0.37,
             "z": 1.36,
             "radius": 0.37
           },
           {
             "name": "wheel-back-left",
-            "x": 0.813,
+            "x": 0.816,
             "y": 0.37,
             "z": -1.36,
             "radius": 0.37
           },
           {
             "name": "wheel-back-right",
-            "x": -0.812,
+            "x": -0.816,
             "y": 0.37,
             "z": -1.36,
             "radius": 0.37
@@ -548,7 +548,7 @@
       "id": "fence-garden",
       "kind": "prop",
       "file": "fence-garden.glb",
-      "bytes": 7316,
+      "bytes": 6076,
       "triangles": 246,
       "zones": [],
       "parts": []
@@ -557,8 +557,8 @@
       "id": "figure-kid",
       "kind": "figure",
       "file": "figure-kid.glb",
-      "bytes": 87964,
-      "triangles": 706,
+      "bytes": 93308,
+      "triangles": 2984,
       "zones": ["hair", "pants", "shirt"],
       "parts": []
     },
@@ -566,7 +566,7 @@
       "id": "helicopter",
       "kind": "vehicle",
       "file": "helicopter.glb",
-      "bytes": 69568,
+      "bytes": 63744,
       "triangles": 3484,
       "zones": ["paint", "stripe"],
       "parts": ["detach_door_left", "detach_door_right", "detach_step_left", "detach_step_right"],
@@ -597,7 +597,7 @@
       "id": "helipad",
       "kind": "prop",
       "file": "helipad.glb",
-      "bytes": 12456,
+      "bytes": 9484,
       "triangles": 560,
       "zones": [],
       "parts": []
@@ -606,7 +606,7 @@
       "id": "hydrant",
       "kind": "prop",
       "file": "hydrant.glb",
-      "bytes": 7212,
+      "bytes": 5952,
       "triangles": 244,
       "zones": [],
       "parts": []
@@ -615,7 +615,7 @@
       "id": "lamp-street",
       "kind": "prop",
       "file": "lamp-street.glb",
-      "bytes": 5036,
+      "bytes": 3004,
       "triangles": 64,
       "zones": [],
       "parts": []
@@ -1056,7 +1056,7 @@
       "id": "motorbike",
       "kind": "vehicle",
       "file": "motorbike.glb",
-      "bytes": 50604,
+      "bytes": 41316,
       "triangles": 1980,
       "zones": ["paint"],
       "parts": ["detach_exhaust", "detach_fender", "detach_fender_back"],
@@ -1088,8 +1088,8 @@
       "id": "npc-grandma",
       "kind": "npc",
       "file": "npc-grandma.glb",
-      "bytes": 45572,
-      "triangles": 798,
+      "bytes": 54080,
+      "triangles": 3036,
       "zones": [],
       "parts": [],
       "vat": {
@@ -1129,8 +1129,8 @@
       "id": "npc-grandpa",
       "kind": "npc",
       "file": "npc-grandpa.glb",
-      "bytes": 44036,
-      "triangles": 742,
+      "bytes": 52544,
+      "triangles": 2920,
       "zones": [],
       "parts": [],
       "vat": {
@@ -1170,8 +1170,8 @@
       "id": "npc-kid-boy",
       "kind": "npc",
       "file": "npc-kid-boy.glb",
-      "bytes": 45608,
-      "triangles": 748,
+      "bytes": 55980,
+      "triangles": 3196,
       "zones": [],
       "parts": [],
       "vat": {
@@ -1211,8 +1211,8 @@
       "id": "npc-kid-girl",
       "kind": "npc",
       "file": "npc-kid-girl.glb",
-      "bytes": 44164,
-      "triangles": 754,
+      "bytes": 54096,
+      "triangles": 3060,
       "zones": [],
       "parts": [],
       "vat": {
@@ -1252,8 +1252,8 @@
       "id": "npc-man",
       "kind": "npc",
       "file": "npc-man.glb",
-      "bytes": 44420,
-      "triangles": 750,
+      "bytes": 53372,
+      "triangles": 2992,
       "zones": [],
       "parts": [],
       "vat": {
@@ -1293,8 +1293,8 @@
       "id": "npc-teen",
       "kind": "npc",
       "file": "npc-teen.glb",
-      "bytes": 44724,
-      "triangles": 750,
+      "bytes": 52936,
+      "triangles": 3032,
       "zones": [],
       "parts": [],
       "vat": {
@@ -1334,8 +1334,8 @@
       "id": "npc-woman",
       "kind": "npc",
       "file": "npc-woman.glb",
-      "bytes": 45292,
-      "triangles": 798,
+      "bytes": 53764,
+      "triangles": 3024,
       "zones": [],
       "parts": [],
       "vat": {
@@ -1375,8 +1375,8 @@
       "id": "npc-worker",
       "kind": "npc",
       "file": "npc-worker.glb",
-      "bytes": 44780,
-      "triangles": 748,
+      "bytes": 54260,
+      "triangles": 3188,
       "zones": [],
       "parts": [],
       "vat": {
@@ -1416,7 +1416,7 @@
       "id": "planter",
       "kind": "prop",
       "file": "planter.glb",
-      "bytes": 13384,
+      "bytes": 7628,
       "triangles": 204,
       "zones": [],
       "parts": []
@@ -1425,7 +1425,7 @@
       "id": "postbox",
       "kind": "prop",
       "file": "postbox.glb",
-      "bytes": 4400,
+      "bytes": 3164,
       "triangles": 80,
       "zones": [],
       "parts": []
@@ -1434,7 +1434,7 @@
       "id": "scooter",
       "kind": "vehicle",
       "file": "scooter.glb",
-      "bytes": 44172,
+      "bytes": 38780,
       "triangles": 1892,
       "zones": ["paint"],
       "parts": ["detach_exhaust", "detach_fender", "detach_mirror_left", "detach_mirror_right", "detach_rack"],
@@ -1466,7 +1466,7 @@
       "id": "sign-busstop",
       "kind": "prop",
       "file": "sign-busstop.glb",
-      "bytes": 7452,
+      "bytes": 4476,
       "triangles": 224,
       "zones": [],
       "parts": []
@@ -1475,7 +1475,7 @@
       "id": "sign-crossing",
       "kind": "prop",
       "file": "sign-crossing.glb",
-      "bytes": 5324,
+      "bytes": 2824,
       "triangles": 48,
       "zones": [],
       "parts": []
@@ -1484,7 +1484,7 @@
       "id": "sign-stvo",
       "kind": "prop",
       "file": "sign-stvo.glb",
-      "bytes": 6024,
+      "bytes": 4312,
       "triangles": 212,
       "zones": [],
       "parts": []
@@ -1493,7 +1493,7 @@
       "id": "sign-triangle",
       "kind": "prop",
       "file": "sign-triangle.glb",
-      "bytes": 4816,
+      "bytes": 2844,
       "triangles": 44,
       "zones": [],
       "parts": []
@@ -1502,7 +1502,7 @@
       "id": "traffic-light",
       "kind": "prop",
       "file": "traffic-light.glb",
-      "bytes": 6620,
+      "bytes": 4104,
       "triangles": 172,
       "zones": [],
       "parts": []
@@ -1511,9 +1511,9 @@
       "id": "van-delivery",
       "kind": "vehicle",
       "file": "van-delivery.glb",
-      "bytes": 50600,
-      "triangles": 1912,
-      "zones": ["paint"],
+      "bytes": 63920,
+      "triangles": 5044,
+      "zones": ["glass", "paint"],
       "parts": [
         "detach_bumper_back",
         "detach_bumper_front",
@@ -1525,33 +1525,33 @@
       "vehicle": {
         "vehicleKind": 0,
         "type": "Kleintransporter",
-        "box": [2.36, 2.02, 5.273],
-        "center": [0, 1.35, -0.003],
+        "box": [2.4, 2.067, 5.344],
+        "center": [0, 1.284, 0.006],
         "wheels": [
           {
             "name": "wheel-front-left",
-            "x": 0.862,
+            "x": 0.866,
             "y": 0.34,
             "z": 1.75,
             "radius": 0.34
           },
           {
             "name": "wheel-front-right",
-            "x": -0.862,
+            "x": -0.866,
             "y": 0.34,
             "z": 1.75,
             "radius": 0.34
           },
           {
             "name": "wheel-back-left",
-            "x": 0.862,
+            "x": 0.866,
             "y": 0.34,
             "z": -1.75,
             "radius": 0.34
           },
           {
             "name": "wheel-back-right",
-            "x": -0.862,
+            "x": -0.866,
             "y": 0.34,
             "z": -1.75,
             "radius": 0.34

@@ -17,6 +17,8 @@ export function addPitchedRoof(
   wall: RGB,
   levelH: number,
   chimney: { a: number; c: number } | null = null,
+  /** Fachwerk auch im Giebel. */
+  timber = false,
 ): void {
   const ov = ROOF_OVERHANG;
   const L = obb.halfLong + ov,
@@ -49,11 +51,11 @@ export function addPitchedRoof(
       out,
       [wall, wall, wall],
       [
-        [0, 0],
-        [1, 0],
-        [0.5, 1],
+        [-obb.halfShort, 0],
+        [obb.halfShort, 0],
+        [0, b.roofHeight],
       ],
-      [Facade.Plain, levelH],
+      [Facade.Gable + (timber ? 100 : 0), b.roofHeight],
     );
   };
 
@@ -122,8 +124,8 @@ export function addPitchedRoof(
           [rcDark, rcDark, rc],
           [
             [0, 0],
-            [1, 0],
-            [0.5, 1],
+            [2 * (k % 2 ? S : L), 0],
+            [k % 2 ? S : L, slope],
           ],
           roofUv2,
         );
@@ -162,11 +164,21 @@ export function addPitchedRoof(
       break;
     }
   }
+  if (b.roof === RoofShape.Gabled || b.roof === RoofShape.Hipped) {
+    // Dachrinnen an den Traufen (Zink), Firstziegel
+    for (const side of [-1, 1]) {
+      const [x, , z] = P(0, side * (S + 0.05), 0);
+      addBox(g, x, z, ux, uz, L, 0.07, eaveY - 0.12, eaveY + 0.02, [0.42, 0.44, 0.45], [Facade.Plain, 1]);
+    }
+    const ridge = b.roof === RoofShape.Gabled ? L : Math.max(0, L - S);
+    if (ridge > 0.5)
+      addBox(g, obb.cx, obb.cz, ux, uz, ridge, 0.11, ridgeY - 0.06, ridgeY + 0.07, rcDark, [Facade.Plain, 1]);
+  }
   if (chimney && (b.roof === RoofShape.Gabled || b.roof === RoofShape.Hipped)) {
     const a = chimney.a * obb.halfLong,
       c = chimney.c * obb.halfShort;
     const roofY = eaveY + (ridgeY - eaveY) * (1 - Math.abs(c) / S);
     const [cx, , cz] = P(a, c, 0);
-    addBox(g, cx, cz, ux, uz, 0.3, 0.3, roofY - 0.4, ridgeY + 0.7, [0.62, 0.36, 0.3], [Facade.Plain, 1]);
+    addBox(g, cx, cz, ux, uz, 0.3, 0.3, roofY - 0.4, ridgeY + 0.7, [0.42, 0.25, 0.2], [Facade.Plain, 1]);
   }
 }

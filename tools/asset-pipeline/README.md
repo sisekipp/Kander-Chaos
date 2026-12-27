@@ -27,12 +27,20 @@ assets/recipes/<id>.json     Rezept: Quelle, Art, Skalierung, Farbzonen, Fahrzeu
   6. Schreiben                apps/game/public/models/<id>.glb + manifest.json, Budget ≤ 15 MB
 ```
 
+## Texturen
+
+`textures/surfaces.py` (Python mit numpy und Pillow) erzeugt die kachelbaren Oberflächen (Putz, Asphalt, Pflaster, Ziegel, Gras, Holz, Laub) rechnerisch und deterministisch nach `apps/game/public/textures`. Auch hier kommen keine fremden Bilder ins Spiel.
+
+```
+python3 tools/asset-pipeline/textures/surfaces.py apps/game/public/textures
+```
+
 ## Regeln
 
 | Art             | Dreiecke | Materialien |
 | --------------- | -------- | ----------- |
-| Spielfigur, NPC | ≤ 3.000  | ≤ 4         |
-| Fahrzeug        | ≤ 2.500  | ≤ 4         |
+| Spielfigur, NPC | ≤ 3.500  | ≤ 4         |
+| Fahrzeug        | ≤ 7.500  | ≤ 4         |
 | Kleinobjekt     | ≤ 600    | ≤ 3         |
 | Wahrzeichen     | ≤ 8.000  | ≤ 2         |
 
@@ -60,12 +68,13 @@ $B -b --python-exit-code 1 -P tools/asset-pipeline/blender/npcs.py       -- asse
 | `kit.py`                               | gemeinsame Bausteine: Farben, Grundkörper, Räder, Export (Gruppen → benannte Knoten)            |
 | `props.py`                             | Kleinobjekte (Fußpunkt im Ursprung, Maße wie `PROP_EXTENTS` im Spiel)                           |
 | `vehicles.py`                          | Zweiräder mit Knoten `body`, `steer`, `wheel-front/back`, `detach_*`                            |
-| `carkit.py`, `cars.py`                 | Autos aus Seitenprofilen, Radläufe, Türen, Spiegel; Lackzone `paint`                            |
+| `carkit.py`, `cars.py`                 | Autos: Räder, Lichter, Türen, Spiegel; Zonen `paint` und `glass`                                |
+| `bodykit.py`                           | runde Karosserie, Türblätter, Fenster mit Säulen und Innenraum aus Querschnitten                |
 | `lmkit.py`, `landmark_styles.py`       | Wahrzeichen aus dem echten Grundriss nach Bauvorlage der Art (Kirche, Schule, Supermarkt …)     |
 | `landmarks.py`                         | liest `assets/landmarks/footprints.json`, baut Handarbeit nach Fotos, schreibt Rezepte/Register |
 | `region_styles.py`, `region_detail.py` | Wahrzeichen der Region (Nachladeregionen, `remote` im Rezept)                                   |
 
-Figuren: `figkit.py` (Körper aus Grundformen, starr an 11 Knochen gebunden) und `figanim.py` (gemeinsamer Animationssatz als Posen in Grad, 30 fps) teilen sich Spielfigur (`figure.py`, Farbzonen `shirt`/`pants`/`hair` für die Varianten) und NPCs (`npcs.py`, feste Farben). Für Modelle der Art `npc` verbindet der Build alle Teile zu einem Primitiv und backt die Animationen nach der Optimierung in eine Animationstextur `<id>.vat.bin` (RGBA16F im Layout von Babylons `BakedVertexAnimationManager`, `src/bakeVat.ts`). Danach entfernt er die Animationen aus dem GLB.
+Figuren: `figkit.py` (Gerüst, Farben, Bindung), `figbody.py` (Körper aus Querschnitten, weiche Gelenke) und `figanim.py` (gemeinsamer Animationssatz als Posen in Grad, 30 fps) teilen sich Spielfigur (`figure.py`, Farbzonen `shirt`/`pants`/`hair` für die Varianten) und NPCs (`npcs.py`, feste Farben). Für Modelle der Art `npc` verbindet der Build alle Teile zu einem Primitiv und backt die Animationen nach der Optimierung in eine Animationstextur `<id>.vat.bin` (RGBA16F im Layout von Babylons `BakedVertexAnimationManager`, `src/bakeVat.ts`). Danach entfernt er die Animationen aus dem GLB.
 
 Achsen: Blender ist z-oben, der glTF-Export dreht nach y-oben, die Vorderseite zeigt nach −y. Babylon sieht ein Blender-Modell als (−bx, bz, −by). Vertex-Farben kommen als RGBA. Das Spiel setzt deshalb `hasVertexAlpha = false`, sonst landen die Meshes im Transparenz-Durchgang.
 

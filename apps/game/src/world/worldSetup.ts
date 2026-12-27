@@ -82,7 +82,7 @@ export function createTiles(
     },
   });
   tiles.addLayer(new GeometryLayer(scene, materials));
-  const landmarks = new LandmarkLayer(scene, getModels()!, usable, index.tileSize, physics);
+  const landmarks = new LandmarkLayer(scene, getModels()!, usable, index.tileSize, physics, materials.landmarks);
   landmarksRef = landmarks;
   if (usable.length) {
     tiles.addLayer(landmarks);
@@ -90,6 +90,8 @@ export function createTiles(
   }
   if (physics) tiles.addLayer(new CollisionLayer(scene));
   tiles.addLayer(new RoadLayer(scene, materials.roads, physics, materials.water));
-  tiles.addLayer(new TreeLayer(scene, createTreeBases(scene, materials.trees)));
+  tiles.addLayer(
+    new TreeLayer(scene, createTreeBases(scene, materials.trees), createTreeBases(scene, materials.trees, true)),
+  );
   return { tiles, landmarks };
 }

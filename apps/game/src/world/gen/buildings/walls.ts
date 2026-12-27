@@ -17,6 +17,8 @@ export function addWalls(
   bottomCol: RGB,
   topCol: RGB,
   uv2: [number, number],
+  /** Ladenfront je Wand (0 = keine), siehe `streetFront`. */
+  shops?: number[],
 ): void {
   const n = o.length / 2;
   let u = 0;
@@ -32,6 +34,11 @@ export function addWalls(
     const out: V3 = [(z1 - z0) / len, 0, -(x1 - x0) / len];
     const vb = base - gMin,
       vt = top - gMin;
+    // Ganze Fensterachsen je Wand (3 Einheiten = 1 Achse), damit kein Fenster an der Ecke abgeschnitten wird;
+    // Wände unter 1,7 m bleiben fensterlos (negatives u)
+    const axes = Math.max(1, Math.round(len / 2.7));
+    const u1 = len < 1.7 ? -1 : u + axes * 3,
+      u0 = len < 1.7 ? -1 : u;
     g.quad(
       [x0, base, z0],
       [x1, base, z1],
@@ -40,14 +47,14 @@ export function addWalls(
       out,
       [bottomCol, bottomCol, topCol, topCol],
       [
-        [u, vb],
-        [u + len, vb],
-        [u + len, vt],
-        [u, vt],
+        [u0, vb],
+        [u1, vb],
+        [u1, vt],
+        [u0, vt],
       ],
-      uv2,
+      [uv2[0] + 1000 * (shops?.[i] ?? 0), uv2[1]],
     );
-    u += len;
+    u += axes * 3;
   }
 }
 

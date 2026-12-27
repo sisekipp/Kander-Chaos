@@ -1,5 +1,5 @@
 """
-Eigene Automodelle für Kandern Chaos (Low-Poly, europäische Grundformen, keine Marken), Blender-Kommandozeile:
+Eigene Automodelle für Kandern Chaos (runde Karosserien, europäische Grundformen, keine Marken), Blender-Kommandozeile:
 
     blender -b --python-exit-code 1 -P tools/asset-pipeline/blender/cars.py -- assets/own
 
@@ -17,7 +17,7 @@ from kit import box, reset  # noqa: E402
 def roof_rails(c):
     (y1, z1), (y2, z2) = c["cabin"][1], c["cabin"][2]
     for s in (1, -1):
-        box(0.04, (y2 - y1) * 0.85, 0.05, (s * (c["cab_hw"][1] - 0.04), (y1 + y2) / 2, (z1 + z2) / 2 + 0.07), "plastic")
+        box(0.04, (y2 - y1) * 0.72, 0.035, (s * (c["cab_hw"][1] - 0.1), (y1 + y2) / 2 + 0.05, (z1 + z2) / 2 + 0.055), "plastic")
 
 
 def roof_spoiler(c):
@@ -27,9 +27,6 @@ def roof_spoiler(c):
 
 def suv_extras(c):
     roof_rails(c)
-    for wy in (-c["wb"], c["wb"]):  # Radlaufverbreiterungen
-        for s in (1, -1):
-            box(0.05, 2 * c["r"] + 0.25, 0.1, (s * (c["hw"] + 0.01), wy, 2 * c["r"] + 0.08), "plastic")
     box(0.5, 0.08, 0.12, (0, c["rear"] - 0.02, 0.95), "plastic")  # Ersatzradabdeckung angedeutet
 
 
@@ -37,7 +34,6 @@ def van_extras(c):
     for s in (1, -1):  # Schiebetürschiene und Hecktürfuge
         box(0.02, 1.6, 0.03, (s * (c["hw"] + 0.01), 0.75, 1.45), "plastic")
     box(0.02, 0.02, 1.6, (0, c["rear"] + 0.01, 1.25), "plastic")
-    box(1.6, 1.8, 0.04, (0, 0.9, 2.34), "plastic")  # Dachträger-Platte
 
 
 def pickup_extras(c):
@@ -94,7 +90,7 @@ CARS = [
         b=[-0.3, 1.0], doors=[(-0.9, 0.95), (0.35, 1.1)], c_r=0.05, tail_z=0.95, extras=roof_rails,
     ),
     dict(
-        id="van-delivery", r=0.34, wb=1.75, track=0.85, hw=0.99, front=-2.58, rear=2.6, bevel=0.08,
+        id="van-delivery", boxy=True, r=0.34, wb=1.75, track=0.85, hw=0.99, front=-2.58, rear=2.6, bevel=0.08,
         lower=[(-2.55, 0.36), (-2.6, 0.62), (-2.48, 0.98), (-1.95, 1.18), (-1.25, 2.2), (2.55, 2.32), (2.6, 2.2), (2.6, 0.62), (2.55, 0.36)],
         cabin=[(-1.99, 1.19), (-1.32, 2.12), (-0.78, 2.12), (-0.78, 1.22)], cab_hw=(1.0, 0.975), roof=False,
         belt=1.25, doors=[(-1.25, 0.85)], lamp_z=0.88, tail_z=1.05, bumper_z=0.46, rear_plate_z=0.75, tire_w=0.21,
@@ -109,7 +105,10 @@ CARS = [
     ),
 ]
 
+only = [a for a in sys.argv if a.startswith(("car-", "van-"))]
 for spec in CARS:
+    if only and spec["id"] not in only:
+        continue
     reset()
     car(spec)
 print("[cars] fertig")

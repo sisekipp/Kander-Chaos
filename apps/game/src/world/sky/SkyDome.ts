@@ -2,6 +2,7 @@ import { Constants } from '@babylonjs/core/Engines/constants';
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
 import { CreateSphere } from '@babylonjs/core/Meshes/Builders/sphereBuilder';
 import type { Mesh } from '@babylonjs/core/Meshes/mesh';
+import { NOISE_GLSL } from '../shaders/noise.glsl.ts';
 import type { Scene } from '@babylonjs/core/scene';
 import { HORIZON, SUN_DIR, SUN_GLOW, ZENITH, glslVec3 } from './skyColors.ts';
 
@@ -21,6 +22,7 @@ void main(void) {
 const FRAGMENT = /* glsl */ `
 precision highp float;
 varying vec3 vDir;
+${NOISE_GLSL}
 const vec3 ZENITH = ${glslVec3(ZENITH)};
 const vec3 HORIZON = ${glslVec3(HORIZON)};
 const vec3 SUN_GLOW = ${glslVec3(SUN_GLOW)};
@@ -28,6 +30,11 @@ const vec3 TO_SUN = ${glslVec3([-SUN_DIR[0], -SUN_DIR[1], -SUN_DIR[2]])};
 void main(void) {
   vec3 d = normalize(vDir);
   vec3 col = mix(HORIZON, ZENITH, sqrt(clamp(d.y, 0.0, 1.0)));
+  // Schönwetterwolken: zwei Oktaven auf einer gedachten Ebene, zum Horizont hin ausgeblendet
+  vec2 cp = d.xz / (max(d.y, 0.0) + 0.16);
+  float c = kcFbm2(cp * vec2(1.3, 1.9) + 3.0) * 0.75 + kcNoise(cp * 7.0) * 0.25;
+  float cloud = smoothstep(0.54, 0.76, c) * smoothstep(0.03, 0.2, d.y);
+  col = mix(col, mix(vec3(0.98, 0.96, 0.93), vec3(0.8, 0.82, 0.86), smoothstep(0.66, 0.86, c)), cloud * 0.85);
   float s = max(dot(d, TO_SUN), 0.0);
   col += SUN_GLOW * (pow(s, 24.0) * 0.35 + smoothstep(0.9985, 0.9993, s) * 0.6);
   gl_FragColor = vec4(min(col, vec3(1.0)), 1.0);

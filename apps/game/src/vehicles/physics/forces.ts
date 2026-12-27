@@ -40,8 +40,18 @@ export function steerAngle(steerInput: number, forwardSpeed: number, maxSpeed: n
 /** Seitenhalt: wirkt der Quergeschwindigkeit am Rad entgegen, begrenzt durch die Radlast (kein „Kleben“ in der Luft). */
 export function lateralForce(lateralVelocity: number, grip: number, wheelLoad: number, massShare: number): number {
   const raw = -lateralVelocity * grip * massShare;
-  const limit = wheelLoad * 1.2; // Reibwert ~1,2 (Arcade, viel Grip)
+  // Haftreibung ~1,2 (Arcade, viel Grip); quietscht der Reifen quer, bleibt weniger Halt (Gleitreibung)
+  const limit = wheelLoad * (1.2 - 0.3 * Math.min(1, Math.max(0, Math.abs(lateralVelocity) - 3) / 4));
   return Math.max(-limit, Math.min(limit, raw));
+}
+
+/**
+ * Halt der Hinterräder 0 … 1: voll bremsen und dabei einlenken lässt das Heck ausbrechen (Schleuderwende wie mit
+ * der Handbremse), ab Schritttempo wächst der Effekt weich an.
+ */
+export function rearGrip(steerInput: number, brake: number, forwardSpeed: number): number {
+  const slide = Math.min(1, Math.abs(steerInput) * 1.5) * Math.min(1, Math.max(0, brake)) ** 2;
+  return 1 - 0.6 * slide * Math.min(1, Math.max(0, forwardSpeed - 4) / 5);
 }
 
 /** Bremse: wirkt der Längsgeschwindigkeit entgegen; im Stand keine Kraft (kein Zittern). */

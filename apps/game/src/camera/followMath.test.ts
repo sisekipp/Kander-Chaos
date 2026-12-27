@@ -36,8 +36,8 @@ describe('Kamera-Mathematik', () => {
   });
 
   it('Zoom wächst mit der Geschwindigkeit, begrenzt', () => {
-    expect(zoomForSpeed(0)).toBe(7);
+    expect(zoomForSpeed(0)).toBe(6.2);
     expect(zoomForSpeed(10)).toBeGreaterThan(7);
-    expect(zoomForSpeed(100)).toBe(14);
+    expect(zoomForSpeed(100)).toBe(11);
   });
 });

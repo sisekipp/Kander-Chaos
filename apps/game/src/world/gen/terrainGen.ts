@@ -2,6 +2,7 @@ import { heightAt, type TileData } from '@kandern/world-format';
 import type { GeometryBuffers } from './GeoBuilder.ts';
 import { LandLookup } from './landLookup.ts';
 import { sampleLand } from '../terrain/landBlend.ts';
+import { coreWeight } from '../probe/area.ts';
 
 export interface TerrainOptions {
   lod: number;
@@ -57,7 +58,9 @@ export function buildTerrain(tile: TileData, opts: TerrainOptions): GeometryBuff
       colors[k * 4 + 3] = 1;
       uvs[k * 2] = ls.farm;
       uvs[k * 2 + 1] = ls.forest;
-      uvs2[k * 2] = ls.settlement;
+      // Über 1: Anteil Pflaster im Ortskern
+      const core = coreWeight(tile.tx * tile.size + x, tile.tz * tile.size + z);
+      uvs2[k * 2] = ls.settlement + (ls.settlement > 0.5 ? core : 0);
       uvs2[k * 2 + 1] = ls.angle;
     }
   }

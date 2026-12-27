@@ -1,11 +1,11 @@
 :root {
-  --c-bg: #1d2b22;
-  --c-panel: rgba(20, 32, 24, 0.82);
-  --c-text: #fdf8ec;
-  --c-accent: #f6b73c;
-  --c-accent-2: #e8577a;
-  --radius: 18px;
-  font-family: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, sans-serif;
+  --c-bg: #14171a;
+  --c-panel: rgba(15, 18, 21, 0.78);
+  --c-text: #f1efe9;
+  --c-accent: #e3b04b;
+  --c-accent-2: #7fa6bd;
+  --radius: 6px;
+  font-family: 'Avenir Next Condensed', 'Avenir Next', 'Helvetica Neue', system-ui, -apple-system, sans-serif;
   color: var(--c-text);
   -webkit-tap-highlight-color: transparent;
 }
@@ -68,30 +68,29 @@ h1 {
   margin: 0 0 8px;
   font-size: 44px;
   letter-spacing: 0.01em;
-  color: var(--c-accent);
-  text-shadow: 0 3px 0 #8a4b12;
+  color: var(--c-text);
+  font-weight: 800;
+  text-transform: uppercase;
 }
 button {
   font: inherit;
   font-weight: 700;
   font-size: 20px;
-  color: #2a1a05;
+  color: #16181a;
   background: var(--c-accent);
   border: 0;
-  border-radius: 999px;
+  border-radius: 6px;
   padding: 12px 22px;
   min-height: 48px;
-  box-shadow: 0 4px 0 #a86a10;
   cursor: pointer;
   touch-action: manipulation;
 }
 button:active {
   transform: translateY(2px);
-  box-shadow: 0 2px 0 #a86a10;
 }
 button.secondary {
-  background: #dfe8e0;
-  box-shadow: 0 4px 0 #8a9a8c;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--c-text);
 }
 .stack {
   display: flex;
@@ -172,13 +171,12 @@ button:disabled {
   width: 60px;
   height: 60px;
   border-radius: 50%;
-  background: rgba(246, 183, 60, 0.9);
-  box-shadow: 0 3px 0 #a86a10;
+  background: rgba(255, 255, 255, 0.55);
 }
 .stick-hint {
   position: absolute;
   left: 32px;
-  bottom: calc(env(safe-area-inset-bottom) + 32px);
+  bottom: calc(env(safe-area-inset-bottom) + 244px);
   font-size: 15px;
   opacity: 0.75;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
@@ -203,7 +201,6 @@ button:disabled {
 .hud button.active {
   background: var(--c-accent-2);
   color: white;
-  box-shadow: 0 4px 0 #8e2a45;
 }
 .toast {
   position: absolute;
@@ -291,7 +288,10 @@ button:disabled {
   min-width: 88px;
   min-height: 88px;
   border-radius: 50%;
-  font-size: 17px;
+  background: rgba(15, 18, 21, 0.5);
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  color: #fff;
+  font-size: 16px;
   padding: 0 10px;
   touch-action: none;
   user-select: none;
@@ -305,32 +305,22 @@ button:disabled {
 .hold.gas {
   min-width: 112px;
   min-height: 112px;
-  background: #4cc36b;
-  box-shadow: 0 5px 0 #2a7a40;
-  color: #08240f;
+  background: rgba(70, 118, 76, 0.72);
 }
 .hold.brake {
-  background: #e8443a;
-  box-shadow: 0 5px 0 #8e2620;
-  color: white;
+  background: rgba(140, 52, 44, 0.66);
 }
 .hold.action {
   border-radius: 999px;
   min-width: 120px;
   min-height: 64px;
-  background: var(--c-accent-2);
-  color: white;
-  box-shadow: 0 4px 0 #8e2a45;
+  background: rgba(15, 18, 21, 0.72);
 }
 .hold.fly {
-  background: #5aa9e6;
-  box-shadow: 0 4px 0 #2f6f9f;
-  color: white;
+  background: rgba(46, 76, 98, 0.7);
 }
 .button-cluster.fly .hold:not(.small) {
-  background: #5aa9e6;
-  box-shadow: 0 5px 0 #2f6f9f;
-  color: white;
+  background: rgba(46, 76, 98, 0.7);
 }
 .fly-top {
   position: absolute;
@@ -348,20 +338,34 @@ button:disabled {
   font-size: 17px;
   touch-action: none;
 }
+.minimap {
+  position: absolute;
+  left: calc(env(safe-area-inset-left) + 20px);
+  bottom: calc(env(safe-area-inset-bottom) + 46px);
+  border-radius: 5px;
+  border: 2px solid rgba(12, 14, 16, 0.75);
+  opacity: 0.92;
+  pointer-events: none;
+  z-index: 3;
+}
 .healthbar {
   position: absolute;
-  left: calc(env(safe-area-inset-left) + 16px);
-  top: calc(env(safe-area-inset-top) + 16px);
+  left: calc(env(safe-area-inset-left) + 20px);
+  bottom: calc(env(safe-area-inset-bottom) + 18px);
+  width: 184px;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 14px;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 5px;
+  background: rgba(12, 14, 16, 0.75);
+  pointer-events: none;
   z-index: 4;
 }
 .healthbar .bar {
-  width: 160px;
-  height: 14px;
-  border-radius: 999px;
+  flex: 1;
+  height: 7px;
+  border-radius: 2px;
   background: rgba(255, 255, 255, 0.2);
   overflow: hidden;
 }
@@ -373,7 +377,7 @@ button:disabled {
 }
 .healthbar .speed {
   font:
-    700 16px ui-monospace,
+    700 13px ui-monospace,
     Menlo,
     monospace;
   min-width: 70px;
@@ -435,12 +439,11 @@ button.figure-swatch {
   min-height: 72px;
   padding: 8px 0;
   border-radius: 14px;
-  background: #dfe8e0;
-  box-shadow: 0 4px 0 #8a9a8c;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--c-text);
 }
 button.figure-swatch.selected {
   background: var(--c-accent);
-  box-shadow: 0 4px 0 #a86a10;
   outline: 3px solid var(--c-text);
 }
 .figure-swatch span {

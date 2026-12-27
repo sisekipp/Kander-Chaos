@@ -47,7 +47,7 @@ describe('Prüfregeln für Modelle', () => {
   it('Dreiecksgrenze je Art: Prop über 600 fällt durch, Wahrzeichen bis 8.000 erlaubt', () => {
     expect(validateModel('bank', 'prop', model(700))[0]).toContain('700 Dreiecke > 600');
     expect(validateModel('kirche', 'landmark', model(7000))).toEqual([]);
-    expect(validateModel('figur', 'figure', model(3200))[0]).toContain('> 3000');
+    expect(validateModel('figur', 'figure', model(3700))[0]).toContain('> 3500');
   });
 
   it('große Wahrzeichen der Region bis 15.000 Dreiecke, normale bis 8.000', () => {
@@ -57,10 +57,13 @@ describe('Prüfregeln für Modelle', () => {
     expect(triangleLimitFor({ kind: 'vehicle', vehicle: { vehicleKind: 3 } })).toBe(HELICOPTER_TRIANGLES);
   });
 
-  it('Hubschrauber darf bis 6.000 Dreiecke haben (eigene Grenze), Autos nur 2.500', () => {
-    const doc = model(3500);
-    expect(validateModel('heli', 'vehicle', doc, HELICOPTER_TRIANGLES).some((e) => e.includes('Dreiecke'))).toBe(false);
-    expect(validateModel('auto', 'vehicle', doc).some((e) => e.includes('Dreiecke'))).toBe(true);
+  it('Hubschrauber hat eine eigene Grenze (6.000 Dreiecke), Autos dürfen bis 7.500', () => {
+    const over = (limit: number | undefined, n: number) =>
+      validateModel('x', 'vehicle', model(n), limit).some((e) => e.includes('Dreiecke'));
+    expect(over(HELICOPTER_TRIANGLES, 5900)).toBe(false);
+    expect(over(HELICOPTER_TRIANGLES, 6100)).toBe(true);
+    expect(over(undefined, 7400)).toBe(false);
+    expect(over(undefined, 7600)).toBe(true);
   });
 
   it('Materialanzahl: Wahrzeichen höchstens 2', () => {

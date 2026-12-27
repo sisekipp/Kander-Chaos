@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import { decodeTile, heightAt } from '@kandern/world-format';
+import { decodeTile, heightAt, sampleHeight } from '@kandern/world-format';
 import { gunzipSync } from 'fflate';
 import type { BuildRequest, BuiltTile, WorkerResponse } from '../protocol.ts';
 import { buildTerrain } from '../gen/terrainGen.ts';
@@ -10,6 +10,8 @@ import { buildVegetation } from '../gen/vegetationGen.ts';
 import { buildOccupancy } from '../gen/occupancy.ts';
 import { LandLookup } from '../gen/landLookup.ts';
 import { transferablesOf } from '../gen/GeoBuilder.ts';
+import { rasterSurface } from '../map/surface.ts';
+import { extractMap } from '../map/tileMap.ts';
 import { createShadeSampler } from '../terrain/bakedShade.ts';
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -70,6 +72,10 @@ async function build(req: BuildRequest): Promise<BuiltTile> {
     props: req.ring === 0 ? (tile.props ?? []) : [],
     parking: req.ring === 0 ? (tile.parking ?? []) : [],
     heightfield,
+    surface: roadGeo?.roads
+      ? rasterSurface(roadGeo.roads, roadGeo.bridges, tile.size, (x, z) => sampleHeight(tile, tile.lods[0], x, z))
+      : null,
+    map: req.ring <= 1 ? extractMap(tile) : null,
     stats: {
       buildings: tile.buildings.length,
       roads: tile.roads.length,
@@ -91,6 +97,7 @@ self.onmessage = async (ev: MessageEvent<BuildRequest>) => {
       ...transferablesOf(res.water),
       ...res.trees.matrices.map((m) => m.buffer as ArrayBuffer),
       ...res.trees.colors.map((m) => m.buffer as ArrayBuffer),
+      ...(res.surface ? [res.surface.cm.buffer as ArrayBuffer] : []),
       ...(res.heightfield ? [res.heightfield.heights.buffer as ArrayBuffer] : []),
     ];
     self.postMessage(res satisfies WorkerResponse, transfer);

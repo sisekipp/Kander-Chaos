@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useGameStore } from '../state/store.ts';
 import { RegionStorage } from './RegionStorage.tsx';
+import { getGame } from '../engine/gameInstance.ts';
 import { FigurePicker } from './FigurePicker.tsx';
 import { exportSave, importSave, SaveValidationError } from '../save/saveStore.ts';
 
@@ -8,6 +9,7 @@ export function MenuScreen({ onDevTools }: { onDevTools: () => void }) {
   const setScreen = useGameStore((s) => s.setScreen);
   const simple = useGameStore((s) => s.simpleDriving);
   const setSimple = useGameStore((s) => s.setSimpleDriving);
+  const [quality, setQuality] = useState(getGame()?.quality.level ?? 'low');
   const [msg, setMsg] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -59,6 +61,18 @@ export function MenuScreen({ onDevTools }: { onDevTools: () => void }) {
         <label className="toggle">
           <input type="checkbox" checked={simple} onChange={(e) => setSimple(e.target.checked)} />
           <span>Einfach fahren (Auto gibt selbst Gas)</span>
+        </label>
+        <label className="toggle">
+          <input
+            type="checkbox"
+            checked={quality === 'high'}
+            onChange={(e) => {
+              const next = e.target.checked ? 'high' : 'low';
+              getGame()?.setQuality(next);
+              setQuality(next);
+            }}
+          />
+          <span>Hohe Grafikqualität (für neue Geräte)</span>
         </label>
         <RegionStorage />
         <button className="secondary" onClick={() => setScreen('about')}>

@@ -1,5 +1,7 @@
 import type { ParkingSpot, Prop } from '@kandern/world-format';
 import type { GeometryBuffers } from './gen/GeoBuilder.ts';
+import type { SurfaceMap } from './map/surface.ts';
+import type { TileMapData } from './map/tileMap.ts';
 
 /** Detailstufe einer Kachel: 0 = volle Details, 1 = vereinfacht, 2 = nur Gelände + Silhouetten. */
 export type Ring = 0 | 1 | 2;
@@ -41,6 +43,10 @@ export interface BuiltTile {
   parking: ParkingSpot[];
   /** Für Kollision (nur Ring 0): Höhenraster LOD0 in Metern. */
   heightfield: { samples: number; heights: Float32Array } | null;
+  /** Kartendaten für die Minikarte (nur Ring 0/1). */
+  map: TileMapData | null;
+  /** Belaghöhe der Straßen über Gelände (nur Ring 0). */
+  surface: SurfaceMap | null;
   stats: { buildings: number; roads: number; genMs: number; fetchMs: number };
 }
 

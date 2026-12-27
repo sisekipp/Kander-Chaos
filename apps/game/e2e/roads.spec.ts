@@ -69,14 +69,18 @@ test('Auto fährt über die Brücke „An der Schwemme“ ohne durchzufallen', a
       v.controls.gas = 0.7;
       let minYOnBridge = Infinity;
       let maxAlong = -Infinity;
-      const t0 = performance.now();
-      while (performance.now() - t0 < 9000) {
+      // 9 s Simulationszeit (60 Schritte/s), unabhängig von der Bildrate des Testrechners
+      const scene = (window as any).__kc.getGame().scene;
+      let steps = 0;
+      const obs = scene.onAfterPhysicsObservable.add(() => steps++);
+      while (steps < 540) {
         await new Promise((res) => setTimeout(res, 50));
         const p = v.position;
         const along = (p.x - (sx + ax)) * ux + (p.z - (sz + az)) * uz;
         maxAlong = Math.max(maxAlong, along);
         if (along > 2 && along < 12) minYOnBridge = Math.min(minYOnBridge, p.y);
       }
+      scene.onAfterPhysicsObservable.remove(obs);
       v.controls.gas = 0;
       return { minYOnBridge, maxAlong };
     },

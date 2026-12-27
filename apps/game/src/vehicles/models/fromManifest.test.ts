@@ -3,7 +3,7 @@ import { VehicleKind } from '@kandern/world-format';
 import { parseManifest } from '../../assets/manifest.ts';
 import { restHeight } from '../placement.ts';
 import { VEHICLE_SPECS } from '../specs.ts';
-import { pickVehicleModel, specForModel } from './fromManifest.ts';
+import { BOX_CLEARANCE, pickVehicleModel, specForModel } from './fromManifest.ts';
 
 const car = (id: string, type: string) => ({
   id,
@@ -80,7 +80,7 @@ describe('Fahrzeugmodelle aus dem Manifest', () => {
     const s = specForModel(base, manifest.models[0]);
     // Box unten um die Bodenfreiheit gekürzt
     expect(s.box[0]).toBe(1.75);
-    expect(s.box[1]).toBeCloseTo(1.25);
+    expect(s.box[1]).toBeCloseTo(1.45 - BOX_CLEARANCE);
     expect(s.box[2]).toBe(4.2);
     expect(s.maxSpeed).toBe(base.maxSpeed);
     expect(s.engineForce).toBe(base.engineForce);
@@ -96,7 +96,7 @@ describe('Fahrzeugmodelle aus dem Manifest', () => {
     const s = specForModel(base, manifest.models[0]);
     const sag = (base.mass * 9.81) / 4 / base.suspension.stiffness;
     const visualY = s.wheels[0].y - (s.suspension.rest - sag) + s.wheels[0].radius;
-    expect(visualY).toBeCloseTo(0.38 - (0.9 + 0.1));
+    expect(visualY).toBeCloseTo(0.38 - (0.9 + BOX_CLEARANCE / 2));
     // Karosseriemitte steht so hoch, dass die Radunterkante auf dem Boden liegt
     expect(restHeight(s) + visualY - s.wheels[0].radius).toBeCloseTo(0, 2);
   });

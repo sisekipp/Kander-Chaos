@@ -11,7 +11,7 @@ import { variantColors } from './figureVariants.ts';
 
 export const FIGURE_MODEL = 'figure-kid';
 /** Becken über den Fußsohlen minus halbe Beckenhöhe: so tief sitzt die Figur unter dem Sitzpunkt. */
-export const SEAT_DROP = 0.69;
+export const SEAT_DROP = 0.81;
 
 export interface Figure {
   /** Lage und Blickrichtung (vom Walker gesetzt). */
@@ -72,6 +72,7 @@ export function createFigure(scene: Scene, variant = 0): Figure {
         } else m.material = fixed;
         m.hasVertexAlpha = false; // RGBA ohne echtes Alpha
         m.isPickable = false;
+        m.receiveShadows = true;
         m.alwaysSelectAsActiveMesh = true; // Skelett bewegt die Glieder über die Ruhe-Box hinaus
         meshes.push(m);
       }
@@ -91,7 +92,7 @@ export function createFigure(scene: Scene, variant = 0): Figure {
   const shadow = CreateDisc('player-shadow', { radius: 0.45, tessellation: 16 }, scene);
   shadow.rotation.x = Math.PI / 2;
   shadow.position.y = 0.05;
-  const sm = material(scene, 'player-shadow', Color3.Black(), 0.35); // Blob-Schatten (Qualität „Niedrig“)
+  const sm = material(scene, 'player-shadow', Color3.Black(), 0.16); // nur Kontaktverdunklung, den Rest macht der echte Schatten
   materials.push(sm);
   shadow.material = sm;
   shadow.parent = root;

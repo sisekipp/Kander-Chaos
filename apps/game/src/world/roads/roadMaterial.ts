@@ -1,7 +1,7 @@
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
 import type { Scene } from '@babylonjs/core/scene';
-import { LIGHTING_GLSL, LIGHTING_UNIFORMS } from '../shaders/lighting.glsl.ts';
-import { NOISE_GLSL } from '../shaders/noise.glsl.ts';
+import { LIGHTING_GLSL, LIGHTING_SAMPLERS, LIGHTING_UNIFORMS } from '../shaders/lighting.glsl.ts';
+import { NOISE_TEX_GLSL } from '../shaders/noise.glsl.ts';
 
 const VERTEX = /* glsl */ `
 precision highp float;
@@ -15,7 +15,7 @@ uniform mat4 viewProjection;
 varying vec3 vNormal;
 varying vec2 vRoad;
 varying vec2 vCode;
-varying vec2 vWorld;
+varying vec3 vWorldPos;
 varying float vDepth;
 void main(void) {
   vec4 wp = world * vec4(position, 1.0);
@@ -23,7 +23,7 @@ void main(void) {
   vNormal = normalize(mat3(world) * normal);
   vRoad = uv;
   vCode = uv2;
-  vWorld = wp.xz;
+  vWorldPos = wp.xyz;
   vDepth = (view * wp).z;
 }`;
 
@@ -37,10 +37,13 @@ precision highp float;
 varying vec3 vNormal;
 varying vec2 vRoad;
 varying vec2 vCode;
-varying vec2 vWorld;
+varying vec3 vWorldPos;
 varying float vDepth;
 ${LIGHTING_GLSL}
-${NOISE_GLSL}
+${NOISE_TEX_GLSL}
+uniform sampler2D texAsphalt;
+uniform sampler2D texCobble;
+uniform sampler2D texSlab;
 
 /** Linie bei x = c mit halber Breite hw, geglättet über die Bildschirmableitung. */
 float kcLine(float x, float c, float hw) {
@@ -65,9 +68,18 @@ float kcJoints(vec2 p, vec2 size, float w) {
 void main(void) {
   float code = floor(vCode.x + 0.5);
   float x = vRoad.x, y = vRoad.y;
+  vec2 vWorld = vWorldPos.xz;
   float n = kcFbm2(vWorld * 2.3);
-  vec3 asphalt = vec3(0.38, 0.385, 0.4) * (0.95 + 0.08 * n);
-  vec3 white = vec3(0.93);
+  float wear = kcFbm2(vWorld * 0.35);
+  vec3 tex = texture2D(texAsphalt, vWorld / 3.0).xyz;
+  vec3 slab = texture2D(texSlab, vWorld / 1.7).xyz;
+  vec3 cob = texture2D(texCobble, vRoad / 2.0).xyz;
+  float bump = 0.9;
+  // Große Flicken in dunklerem Asphalt, Öl- und Reifenspuren
+  float patchy = smoothstep(0.66, 0.68, kcNoise(floor(vWorld / vec2(2.7, 1.9)) * 7.3)) * step(0.5, fract(vWorld.x * 0.11));
+  vec3 asphalt = vec3(0.33, 0.325, 0.32) * (tex.x * 2.0) * (0.84 + 0.32 * wear) * (1.0 - 0.14 * patchy);
+  // Abgefahrene Markierung: Farbe fehlt dort, wo der Splitt hochsteht
+  vec3 white = mix(asphalt, vec3(0.82, 0.81, 0.77) * (0.7 + tex.x * 0.6), smoothstep(0.34, 0.56, tex.x * 0.6 + wear * 0.55));
   vec3 col = asphalt;
 
   if (code < 1.5 || (code > 6.5 && code < 7.5)) {
@@ -90,7 +102,19 @@ void main(void) {
           m = max(m, kcLine(x, -hw + lw * float(k), 0.07) * kcDash(y, 18.0, 0.333));
         }
       }
+      // Fahrspuren: etwas glatter und dunkler
+      float lane = abs(abs(x) - hw * 0.5);
+      col *= 1.0 - 0.1 * (1.0 - smoothstep(0.15, 0.5, abs(lane - 0.75)));
+      // Rinnstein: Schmutz am Fahrbahnrand
+      col *= 1.0 - 0.3 * smoothstep(hw - 0.5, hw, abs(x));
       col = mix(col, white, m);
+      // Kanaldeckel alle 31 m
+      vec2 md = vec2(x - 0.9, mod(y, 31.0) - 15.0);
+      float rad = length(md);
+      if (rad < 0.36) {
+        float grid = kcJoints(md + 5.0, vec2(0.07, 0.07), 0.012);
+        col = vec3(0.24, 0.23, 0.22) * (0.8 + 0.4 * grid) * step(rad, 0.33);
+      }
     }
   } else if (code < 2.5) {
     // Feldweg: Schotterspuren, Grasstreifen in der Mitte
@@ -100,16 +124,19 @@ void main(void) {
     col = mix(gravel, grass, mid);
   } else if (code < 3.5) {
     // Fußweg gepflastert: kleine Steine
-    col = vec3(0.64, 0.61, 0.56) * (0.9 + 0.15 * n);
-    col *= 1.0 - 0.18 * kcJoints(vec2(x, y), vec2(0.2, 0.2), 0.012);
+    tex = cob;
+    col = vec3(0.56, 0.52, 0.46) * (cob.x * 2.1);
   } else if (code < 4.5) {
     col = vec3(0.55, 0.3, 0.27) * (0.9 + 0.15 * n); // Radweg rötlich
   } else if (code < 5.5) {
-    col = vec3(0.66, 0.65, 0.62); // Bordstein
+    tex = slab;
+    col = vec3(0.55, 0.53, 0.5) * (slab.x * 2.0) * (1.0 - 0.5 * kcJoints(vec2(y, y), vec2(1.0, 1.0), 0.008)); // Bordstein
   } else if (code < 6.5) {
     // Gehweg: Betonplatten 30 cm
-    col = vec3(0.6, 0.59, 0.56) * (0.95 + 0.08 * n);
-    col *= 1.0 - 0.12 * kcJoints(vec2(x, y), vec2(0.3, 0.3), 0.01);
+    tex = slab;
+    vec2 sid = floor(vec2(x, y) / 0.4);
+    col = vec3(0.52, 0.5, 0.465) * (slab.x * 2.0) * (0.86 + 0.24 * kcHash(sid)) * (0.88 + 0.22 * wear);
+    col *= 1.0 - 0.4 * kcJoints(vec2(x, y), vec2(0.4, 0.4), 0.007);
   } else if (code < 8.5) {
     // Zebrastreifen: Balken 50 cm in Laufrichtung, Abstand 50 cm
     float bar = kcDash(x + 0.25, 1.0, 0.5);
@@ -134,8 +161,8 @@ void main(void) {
     col = mix(col, vec3(0.62, 0.62, 0.64), rail);
   } else if (code < 14.5) {
     // Kopfsteinpflaster im Ortskern
-    col = vec3(0.5, 0.48, 0.45) * (0.85 + 0.3 * kcNoise(floor(vRoad / 0.12) * 1.7));
-    col *= 1.0 - 0.25 * kcJoints(vec2(x, y), vec2(0.12, 0.14), 0.012);
+    tex = cob;
+    col = vec3(0.47, 0.44, 0.4) * (cob.x * 2.1);
   } else if (code < 15.5) {
     col = vec3(0.3, 0.52, 0.66) * (0.9 + 0.15 * n); // Wasser (vorläufig)
   } else if (code < 16.5) {
@@ -156,7 +183,8 @@ void main(void) {
     }
   }
   vec3 nrm = normalize(vNormal);
-  gl_FragColor = vec4(kcFinish(col * kcLight(nrm), vDepth), 1.0);
+  if (nrm.y > 0.7) nrm = kcBump(nrm, vec3(1.0, 0.0, 0.0), vec3(0.0, 0.0, 1.0), tex, bump);
+  gl_FragColor = vec4(kcFinish(col * kcLit(nrm, kcShadow(vWorldPos, normalize(vNormal))), vDepth), 1.0);
 }`;
 
 /** Material für alle Straßenteile einer Kachel (ein Draw Call je Kachel). */
@@ -168,6 +196,7 @@ export function createRoadMaterial(scene: Scene): ShaderMaterial {
     {
       attributes: ['position', 'normal', 'uv', 'uv2'],
       uniforms: ['world', 'view', 'viewProjection', ...LIGHTING_UNIFORMS],
+      samplers: ['texAsphalt', 'texCobble', 'texSlab', ...LIGHTING_SAMPLERS],
     },
   );
   m.zOffset = -2;

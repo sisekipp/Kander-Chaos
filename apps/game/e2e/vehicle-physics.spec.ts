@@ -78,12 +78,16 @@ async function drive(
       v.controls.gas = controls.gas;
       v.controls.steer = controls.steer ?? 0;
       const trace: { x: number; y: number; z: number; up: number; kmh: number }[] = [];
-      const t0 = performance.now();
-      while (performance.now() - t0 < seconds * 1000) {
+      // Simulierte Zeit zählen (60 Schritte/s): ohne Grafikkarte läuft die Welt langsamer als die Uhr
+      const scene = (window as any).__kc.getGame().scene;
+      let steps = 0;
+      const obs = scene.onAfterPhysicsObservable.add(() => steps++);
+      while (steps < seconds * 60) {
         await new Promise((r) => setTimeout(r, 200));
         const m = v.model.root.getWorldMatrix();
         trace.push({ x: v.position.x, y: v.position.y, z: v.position.z, up: m.m[5], kmh: v.forwardSpeed * 3.6 });
       }
+      scene.onAfterPhysicsObservable.remove(obs);
       v.controls.gas = 0;
       return trace;
     },

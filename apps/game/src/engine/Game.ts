@@ -9,6 +9,7 @@ import { configureLocalAssets } from './assets.ts';
 import { PerfMonitor } from './perf/PerfMonitor.ts';
 import { AdaptiveResolution } from './perf/AdaptiveResolution.ts';
 import { loadUniformBuffersEnabled } from './renderFlags.ts';
+import { useFrontFirstOrder } from './renderOrder.ts';
 import { createSkyDome } from '../world/sky/SkyDome.ts';
 import { GROUND_LIGHT, HORIZON, SKY_LIGHT, SUN_COLOR, SUN_DIR } from '../world/sky/skyColors.ts';
 import { QUALITY_PRESETS, loadQuality, saveQuality, type QualityLevel, type QualitySettings } from './quality.ts';
@@ -63,7 +64,7 @@ export class Game {
     this.camera = new ArcRotateCamera('cam', -Math.PI / 2, 1.1, 40, Vector3.Zero(), this.scene);
     this.camera.minZ = 0.3;
     this.camera.maxZ = 2500;
-    this.camera.lowerRadiusLimit = 4;
+    this.camera.lowerRadiusLimit = 0.8;
     this.camera.upperRadiusLimit = 400;
     this.camera.attachControl(canvas, true);
 
@@ -73,7 +74,10 @@ export class Game {
     hemi.groundColor = new Color3(...GROUND_LIGHT);
     this.sun = new DirectionalLight('sun', new Vector3(...SUN_DIR), this.scene);
     this.sun.diffuse = new Color3(...SUN_COLOR);
+    // Gleicht Standardmaterialien (Autos, Figuren, Gegenstände) an die Tonwertkurve der Welt-Shader an
+    this.scene.imageProcessingConfiguration.exposure = 0.82;
     createSkyDome(this.scene);
+    useFrontFirstOrder(this.scene);
 
     this.quality = QUALITY_PRESETS[loadQuality()];
     this.adaptive = new AdaptiveResolution({ base: this.quality.baseRenderScale, min: this.quality.minRenderScale });

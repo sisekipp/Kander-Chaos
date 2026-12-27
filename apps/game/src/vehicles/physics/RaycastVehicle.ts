@@ -8,7 +8,16 @@ import type { PhysicsEngine } from '@babylonjs/core/Physics/v2/physicsEngine';
 import type { Scene } from '@babylonjs/core/scene';
 import type { VehicleModel } from '../models/types.ts';
 import type { VehicleSpec } from '../specs.ts';
-import { brakeForce, dragForce, driveForce, lateralForce, pedalsFrom, steerAngle, suspensionForce } from './forces.ts';
+import {
+  brakeForce,
+  dragForce,
+  driveForce,
+  lateralForce,
+  pedalsFrom,
+  rearGrip,
+  steerAngle,
+  suspensionForce,
+} from './forces.ts';
 import { rollTorque, targetLean } from './stabilizer.ts';
 import { SelfRightTimer } from './selfRight.ts';
 import { GROUP } from './collisionGroups.ts';
@@ -24,9 +33,16 @@ interface WheelState {
   compression: number;
   grounded: boolean;
   spin: number;
+  /** Belaghöhe unter dem Rad (m), an Bordsteinen über wenige Schritte angehoben. */
+  lift: number;
 }
 
 const G = 9.81;
+/** So schnell hebt eine Bordsteinkante das Rad (m/s). */
+const CURB_RATE = 1.6;
+/** Obergrenzen: Steiggeschwindigkeit (m/s) und Drehung (rad/s). */
+const MAX_RISE = 7;
+const MAX_SPIN = 6;
 
 /** Arcade-Raycast-Fahrzeug auf Havok (Design D1). Kräfte kommen aus `forces.ts`, hier nur Anbindung. */
 export class RaycastVehicle {
@@ -40,6 +56,8 @@ export class RaycastVehicle {
   /** Geschwindigkeit zu Beginn des letzten Physikschritts (vor Kontakten) – für die Aufprallstärke. */
   readonly lastVelocity = new Vector3();
   debug: DebugLines | null = null;
+  /** Belaghöhe über dem Gelände (Straße, Bordstein); die Kollision kennt nur das Gelände. */
+  surfaceLift: (x: number, z: number) => number = () => 0;
   /** Totalschaden: Fahrzeug ist fahruntüchtig. */
   wrecked = false;
 
@@ -58,12 +76,12 @@ export class RaycastVehicle {
     const [w, h, l] = spec.box;
     const shape = new PhysicsShapeBox(Vector3.Zero(), Quaternion.Identity(), new Vector3(w, h, l), scene);
     shape.filterMembershipMask = GROUP.VEHICLE;
-    shape.material = { friction: 0.4, restitution: 0.15 };
+    shape.material = { friction: 0.25, restitution: 0.15 };
     this.body.shape = shape;
     this.body.setMassProperties({ mass: spec.mass, centerOfMass: new Vector3(0, -spec.comDrop, 0) });
     this.body.setAngularDamping(spec.twoWheeler ? 2.5 : 1.2);
     this.body.setLinearDamping(0.05);
-    this.wheels = spec.wheels.map(() => ({ compression: 0, grounded: false, spin: 0 }));
+    this.wheels = spec.wheels.map(() => ({ compression: 0, grounded: false, spin: 0, lift: 0 }));
   }
 
   get isDynamic(): boolean {
@@ -154,6 +172,7 @@ export class RaycastVehicle {
     this.body.getLinearVelocityToRef(v);
     this.body.getAngularVelocityToRef(w);
     this.lastVelocity.copyFrom(v);
+    this.limitMotion(v, w);
     const com = this.body.getObjectCenterWorld();
     const fSpeed = Vector3.Dot(v, fwd);
     const pedals = pedalsFrom(this.controls.gas, this.controls.brake, fSpeed);
@@ -171,7 +190,9 @@ export class RaycastVehicle {
       });
       const prev = st.compression;
       st.grounded = this.ray.hasHit;
-      st.compression = this.ray.hasHit ? Math.max(0, s.suspension.rest - this.ray.hitDistance) : 0;
+      const lift = this.surfaceLift(mount.x, mount.z);
+      st.lift += Math.max(-CURB_RATE * dt, Math.min(CURB_RATE * dt, lift - st.lift));
+      st.compression = this.ray.hasHit ? Math.max(0, s.suspension.rest - this.ray.hitDistance + st.lift) : 0;
       if (!this.ray.hasHit) {
         this.debug?.line(mount, end, DEBUG_COLORS.rayMiss);
         return;
@@ -186,7 +207,8 @@ export class RaycastVehicle {
       const wheelFwd = wh.steer ? Vector3.TransformNormal(fwd, rotationAround(up, this.steer)) : fwd;
       const wheelRight = Vector3.Cross(up, wheelFwd).normalize();
       const pv = v.add(Vector3.Cross(w, mount.subtract(com)));
-      const lat = lateralForce(Vector3.Dot(pv, wheelRight), s.grip, Math.max(load, share * G * 0.3), share);
+      const hold = wh.steer ? 1 : rearGrip(this.controls.steer, pedals.brake, fSpeed);
+      const lat = lateralForce(Vector3.Dot(pv, wheelRight), s.grip, Math.max(load, share * G * 0.3) * hold, share);
       let long = brakeForce(Vector3.Dot(pv, wheelFwd), pedals.brake, s.brakeForce / s.wheels.length);
       if (wh.drive) long += driveForce(pedals.throttle, fSpeed, s.maxSpeed, s.engineForce, s.reverseSpeed) / nDrive;
       const at = mount.add(up.scale(0.15));
@@ -203,6 +225,19 @@ export class RaycastVehicle {
       this.body.setLinearVelocity(v.scale((s.maxSpeed * 1.05) / Math.abs(fSpeed)));
     if (s.twoWheeler) this.stabilize(dt, fwd, right, w, fSpeed);
     if (this.selfRight.update(dt, grounded, Vector3.Dot(up, Vector3.Up()), v.length())) this.rightUp();
+  }
+
+  /** Verkantet sich die Karosserie im Gelände, schleudert Havok sie sonst meterhoch: Steigen und Drehen begrenzen. */
+  private limitMotion(v: Vector3, w: Vector3): void {
+    if (v.y > MAX_RISE) {
+      v.y = MAX_RISE;
+      this.body.setLinearVelocity(v);
+    }
+    const spin = w.length();
+    if (spin > MAX_SPIN) {
+      w.scaleInPlace(MAX_SPIN / spin);
+      this.body.setAngularVelocity(w);
+    }
   }
 
   /** Zweirad aufrecht halten bzw. in die Kurve neigen (Winkelgeschwindigkeit direkt korrigieren). */

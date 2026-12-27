@@ -1,102 +1,62 @@
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
-import { CreateCylinder } from '@babylonjs/core/Meshes/Builders/cylinderBuilder';
-import { CreateIcoSphere } from '@babylonjs/core/Meshes/Builders/icoSphereBuilder';
+import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData';
 import type { Scene } from '@babylonjs/core/scene';
 import type { Material } from '@babylonjs/core/Materials/material';
+import { mulberry32 } from '../gen/vegetationGen.ts';
+import { TreeBuilder, type CrownSpec } from './treeBuilder.ts';
 
-type RGB = [number, number, number];
-
-const TRUNK: RGB = [0.42, 0.3, 0.2];
-
-/** Einfarbig (Stamm). */
-function colorize(mesh: Mesh, c: RGB): Mesh {
-  const n = mesh.getTotalVertices();
-  const col = new Float32Array(n * 4);
-  for (let i = 0; i < n; i++) col.set([c[0], c[1], c[2], 1], i * 4);
-  mesh.setVerticesData('color', col);
-  return mesh;
-}
-
-/** Zwei Grüntöne: unten `low`, oben `high` (Krone oben heller, wirkt wie Licht von oben). */
-function gradient(mesh: Mesh, low: RGB, high: RGB): Mesh {
-  const pos = mesh.getVerticesData('position')!;
-  let minY = Infinity,
-    maxY = -Infinity;
-  for (let i = 1; i < pos.length; i += 3) {
-    minY = Math.min(minY, pos[i]);
-    maxY = Math.max(maxY, pos[i]);
-  }
-  const n = pos.length / 3;
-  const col = new Float32Array(n * 4);
-  for (let i = 0; i < n; i++) {
-    const t = (pos[i * 3 + 1] - minY) / Math.max(1e-6, maxY - minY);
-    col.set(
-      [low[0] + (high[0] - low[0]) * t, low[1] + (high[1] - low[1]) * t, low[2] + (high[2] - low[2]) * t, 1],
-      i * 4,
-    );
-  }
-  mesh.setVerticesData('color', col);
-  return mesh;
-}
-
-function place(m: Mesh, y: number, sy = 1): Mesh {
-  m.position.y = y;
-  m.scaling.y = sy;
-  return m;
-}
+/** Kronen aus Ellipsoiden: Mitte (x, y, z), Radius, Höhenfaktor, Zahl der Blattkarten, Kartengröße. */
+const DECIDUOUS: CrownSpec[] = [
+  { c: [0, 5.2, 0], r: 2.3, sy: 0.85, n: 34, size: 2.1 },
+  { c: [0.8, 6.9, 0.3], r: 1.5, sy: 0.85, n: 14, size: 1.9 },
+  { c: [-1.1, 4.4, -0.8], r: 1.3, sy: 0.8, n: 10, size: 1.8 },
+];
+const FRUIT: CrownSpec[] = [{ c: [0, 3, 0], r: 1.6, sy: 0.75, n: 26, size: 1.5 }];
+const TALL: CrownSpec[] = [{ c: [0, 7.4, 0], r: 1.25, sy: 3, n: 40, size: 1.7 }];
+const BUSH: CrownSpec[] = [{ c: [0, 0.7, 0], r: 0.8, sy: 0.75, n: 18, size: 1.0 }];
 
 /**
- * Fünf Low-Poly-Baumformen als Basis für Thin Instances (Reihenfolge = TreeSpecies):
- * runder Laubbaum, Nadelbaum, Obstbaum, hoher Laubbaum (Pappel), Busch.
- * Farben als Vertex-Farben; die Tönung je Baum kommt aus dem Instanz-Farbpuffer.
+ * Fünf Baumformen als Basis für Thin Instances (Reihenfolge = TreeSpecies): Laubbaum, Nadelbaum,
+ * Obstbaum, hoher Laubbaum, Busch. Stamm mit Ästen als Zylinder, Laub als Karten mit Blatttextur;
+ * Kartennormalen zeigen von der Kronenmitte weg, dadurch wirkt die Krone rund beleuchtet.
  */
-export function createTreeBases(scene: Scene, material: Material): Mesh[] {
-  const mk = (parts: Mesh[], name: string) => {
-    const m = Mesh.MergeMeshes(parts, true, true)!;
-    m.name = name;
+export function createTreeBases(scene: Scene, material: Material, far = false): Mesh[] {
+  // Ferne Kacheln: ein Drittel der Karten, dafür größer
+  const lod = (c: CrownSpec): CrownSpec => (far ? { ...c, n: Math.ceil(c.n / 3.5), size: c.size * 1.5 } : c);
+  const mk = (name: string, seed: number, fill: (b: TreeBuilder) => void): Mesh => {
+    const b = new TreeBuilder(mulberry32(seed));
+    fill(b);
+    const vd = new VertexData();
+    Object.assign(vd, b.build());
+    const m = new Mesh(far ? `${name}-far` : name, scene);
+    vd.applyToMesh(m);
     m.material = material;
     m.isPickable = false;
     m.setEnabled(false);
     return m;
   };
-  const trunk = (h: number, d: number) =>
-    place(
-      colorize(
-        CreateCylinder('t', { height: h, diameterTop: d * 0.7, diameterBottom: d, tessellation: 5 }, scene),
-        TRUNK,
-      ),
-      h / 2,
-    );
-  const crown = (r: number, y: number, sy: number, low: RGB, high: RGB, sub = 1) =>
-    place(gradient(CreateIcoSphere('c', { radius: r, subdivisions: sub, flat: true }, scene), low, high), y, sy);
-  const cone = (h: number, d: number, y: number, low: RGB, high: RGB) =>
-    place(
-      gradient(
-        CreateCylinder('k', { height: h, diameterTop: 0, diameterBottom: d, tessellation: 6 }, scene),
-        low,
-        high,
-      ),
-      y,
-    );
-
-  const deciduous = mk(
-    [
-      trunk(3, 0.5),
-      crown(2.8, 5, 0.9, [0.27, 0.45, 0.2], [0.42, 0.62, 0.28]),
-      crown(1.7, 6.6, 0.85, [0.33, 0.52, 0.23], [0.46, 0.66, 0.3]),
-    ],
-    'tree-deciduous',
-  );
-  const conifer = mk(
-    [
-      trunk(2, 0.4),
-      cone(6, 3.6, 4.5, [0.14, 0.32, 0.2], [0.22, 0.43, 0.27]),
-      cone(4, 2.6, 7.5, [0.17, 0.37, 0.23], [0.26, 0.48, 0.3]),
-    ],
-    'tree-conifer',
-  );
-  const fruit = mk([trunk(1.8, 0.35), crown(1.9, 2.9, 0.8, [0.36, 0.53, 0.22], [0.5, 0.68, 0.3])], 'tree-fruit');
-  const tall = mk([trunk(3.5, 0.45), crown(1.5, 7.2, 2.6, [0.25, 0.42, 0.19], [0.4, 0.6, 0.27])], 'tree-tall');
-  const bush = mk([crown(1.1, 0.7, 0.75, [0.25, 0.42, 0.18], [0.38, 0.58, 0.25])], 'tree-bush');
-  return [deciduous, conifer, fruit, tall, bush];
+  return [
+    mk('tree-deciduous', 1, (b) => {
+      b.trunk([0, 0, 0], [0.1, 3.6, 0], 0.26, 0.17);
+      b.trunk([0.1, 3.2, 0], [1, 5.8, 0.4], 0.13, 0.05);
+      b.trunk([0.1, 3, 0], [-1.2, 5, -0.8], 0.12, 0.05);
+      for (const c of DECIDUOUS) b.crown(lod(c), [1, 1, 1]);
+    }),
+    mk('tree-conifer', 2, (b) => {
+      b.trunk([0, 0, 0], [0, 9.5, 0], 0.2, 0.03);
+      b.conifer(9.8, 1.4, 1.95, far ? 5 : 8, far ? 4 : 6);
+    }),
+    mk('tree-fruit', 3, (b) => {
+      b.trunk([0, 0, 0], [0, 2.2, 0], 0.15, 0.1);
+      b.trunk([0, 1.8, 0], [0.7, 3, 0.2], 0.08, 0.03);
+      for (const c of FRUIT) b.crown(lod(c), [1.08, 1.08, 0.9]);
+    }),
+    mk('tree-tall', 4, (b) => {
+      b.trunk([0, 0, 0], [0, 6, 0], 0.22, 0.12);
+      for (const c of TALL) b.crown(lod(c), [0.92, 0.98, 0.85]);
+    }),
+    mk('tree-bush', 5, (b) => {
+      for (const c of BUSH) b.crown(lod(c), [0.85, 0.92, 0.8]);
+    }),
+  ];
 }

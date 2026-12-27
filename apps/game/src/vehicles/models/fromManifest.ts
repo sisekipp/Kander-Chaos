@@ -5,7 +5,7 @@ import { vehicleModels } from '../../assets/manifest.ts';
 import type { VehicleSpec, WheelSpec } from '../specs.ts';
 
 /** Bodenfreiheit der Kollisionsbox: sie beginnt so weit über der Karosserie-Unterkante (Schweller, Stoßfänger). */
-export const BOX_CLEARANCE = 0.2;
+export const BOX_CLEARANCE = 0.32;
 
 /**
  * Kollisionsbox aus den Modellmaßen: unten um BOX_CLEARANCE gekürzt, damit Schweller und Stoßfänger am Hang
@@ -14,7 +14,7 @@ export const BOX_CLEARANCE = 0.2;
 export function physicsBox(info: VehicleInfo): { box: [number, number, number]; center: [number, number, number] } {
   const [w, h, l] = info.box;
   const [cx, cy, cz] = info.center;
-  const clear = Math.min(BOX_CLEARANCE, h * 0.3);
+  const clear = Math.min(BOX_CLEARANCE, h * 0.35);
   return { box: [w, h - clear, l], center: [cx, cy + clear / 2, cz] };
 }
 

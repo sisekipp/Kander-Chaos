@@ -167,7 +167,9 @@ export class VehicleManager {
       if (this.vehicles.has(s.id)) continue;
       const gy = this.tiles.heightAt(s.x, s.z);
       if (gy === null) continue;
-      const v = new Vehicle(this.scene, s.id, s.kind, s.tileId, s.x, gy, s.z, s.heading);
+      const lift = this.tiles.surfaceLift(s.x, s.z);
+      const v = new Vehicle(this.scene, s.id, s.kind, s.tileId, s.x, gy + lift, s.z, s.heading);
+      v.sim.surfaceLift = (x, z) => this.tiles.surfaceLift(x, z);
       this.vehicles.set(s.id, v);
       this.track(v);
     }

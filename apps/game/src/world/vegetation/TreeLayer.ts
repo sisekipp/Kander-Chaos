@@ -15,15 +15,19 @@ import { offsetInstanceMatrices } from './instances.ts';
  */
 export class TreeLayer implements TileLayer {
   readonly name = 'trees';
-  private readonly vertexData: VertexData[] = [];
+  private readonly vertexData = new Map<Mesh, VertexData>();
 
   constructor(
     private readonly scene: Scene,
     private readonly bases: Mesh[],
+    /** Einfachere Formen für Ring 1 und 2. */
+    private readonly farBases: Mesh[] = bases,
   ) {}
 
-  private dataFor(species: number): VertexData {
-    return (this.vertexData[species] ??= VertexData.ExtractFromMesh(this.bases[species], true, true));
+  private dataFor(base: Mesh): VertexData {
+    let d = this.vertexData.get(base);
+    if (!d) this.vertexData.set(base, (d = VertexData.ExtractFromMesh(base, true, true)));
+    return d;
   }
 
   upload(tile: TileState, b: BuiltTile): (() => void)[] {
@@ -32,8 +36,9 @@ export class TreeLayer implements TileLayer {
         b.trees.matrices.forEach((m, sp) => {
           if (b.trees.counts[sp] === 0) return;
           const inst = new Mesh(`trees${sp}-${b.tileId}`, this.scene);
-          this.dataFor(sp).applyToMesh(inst);
-          inst.material = this.bases[sp].material;
+          const base = (b.ring === 0 ? this.bases : this.farBases)[sp];
+          this.dataFor(base).applyToMesh(inst);
+          inst.material = base.material;
           offsetInstanceMatrices(m, tile.originX, tile.originZ);
           inst.thinInstanceSetBuffer('matrix', m, 16, true);
           // Tönung je Baum (instanceColor im Licht-Shader)

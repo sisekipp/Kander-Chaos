@@ -1,5 +1,3 @@
-import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
-import { Color3 } from '@babylonjs/core/Maths/math.color';
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
 import type { Mesh } from '@babylonjs/core/Meshes/mesh';
@@ -10,6 +8,7 @@ import type { ModelRegistry } from '../../assets/ModelRegistry.ts';
 import type { RGB } from '../../assets/palette.ts';
 import type { VehicleSpec } from '../specs.ts';
 import type { VehicleModel } from './types.ts';
+import { createPaintMaterial, sharedCarMaterials } from './carMaterials.ts';
 import { physicsBox } from './fromManifest.ts';
 
 /** Färbt die Lack-Zone dieser Kopie ein: Grauwerte der Zone × Lackfarbe in die (eigenen) Vertex-Farben. */
@@ -31,7 +30,7 @@ export function bakePaint(mesh: Mesh, paint: RGB): void {
  * Fahrzeug aus der Modell-Registry als `VehicleModel`:
  * - `root` = Mitte des Kollisionskörpers; das geladene Modell hängt versetzt darunter
  * - je Rad ein eigener Drehknoten an der Radmitte (die Physik setzt Höhe, Drehung und Lenkung)
- * - Lack je Fahrzeug in die Vertex-Farben gebacken, ein gemeinsames Material (Schadensfärbung wie bisher)
+ * - Lack je Fahrzeug in die Vertex-Farben gebacken, eigenes Lackmaterial; Glas und feste Farben geteilt
  * - lösbare Teile = Meshes der `detach_*`-Knoten
  */
 export function buildRegistryVehicle(
@@ -53,16 +52,20 @@ export function buildRegistryVehicle(
   root.computeWorldMatrix(true);
   modelRoot.computeWorldMatrix(true);
 
-  const material = new StandardMaterial(`${name}-mat`, scene);
-  material.diffuseColor = Color3.White();
-  material.specularColor = new Color3(0.15, 0.15, 0.15);
+  // Lack je Fahrzeug (Schadensfärbung), Glas und feste Farben teilen sich alle Fahrzeuge
+  const material = createPaintMaterial(scene, `${name}-mat`);
+  const shared = sharedCarMaterials(scene);
   const meshes = modelRoot.getChildMeshes(false) as Mesh[];
   const oldMaterials = new Set(meshes.map((m) => m.material).filter((m) => m !== null));
   let body: Mesh | null = null;
   const detachable: Mesh[] = [];
   for (const m of meshes) {
-    if (m.material?.name.endsWith('zone_paint')) bakePaint(m, paint);
-    m.material = material;
+    const zone = m.material?.name ?? '';
+    if (zone.endsWith('zone_paint')) {
+      bakePaint(m, paint);
+      m.material = material;
+    } else m.material = zone.endsWith('zone_glass') ? shared.glass : shared.fixed;
+    m.receiveShadows = true;
     m.isPickable = false;
     // Vertex-Farben kommen als RGBA (Alpha immer 1): sonst landet das Mesh im Transparenz-Durchgang
     // ohne Tiefenschreiben, und innere Flächen scheinen durch (Dach, Glas, Haube fehlen scheinbar)
@@ -106,7 +109,9 @@ export function buildRegistryVehicle(
   }
 
   // Sitzpunkt aus dem Manifest (Modellkoordinaten -> root: x gespiegelt, Mitte abgezogen)
-  const seat = info.seat ? new Vector3(-(info.seat[0] - center[0]), info.seat[1] - center[1], info.seat[2] - center[2]) : null;
+  const seat = info.seat
+    ? new Vector3(-(info.seat[0] - center[0]), info.seat[1] - center[1], info.seat[2] - center[2])
+    : null;
 
   return {
     root,

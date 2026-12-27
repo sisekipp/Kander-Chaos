@@ -1,6 +1,7 @@
 import { Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { CharacterSupportedState, PhysicsCharacterController } from '@babylonjs/core/Physics/v2/characterController';
 import type { Scene } from '@babylonjs/core/scene';
+import { smoothFactor, wrapAngle } from '../camera/followMath.ts';
 import { input } from './input.ts';
 import { cameraRelativeMove } from './movement.ts';
 import { FAST_SPEED, WALK_SPEED } from './constants.ts';
@@ -9,6 +10,8 @@ import { createFigure, type Figure } from './figure.ts';
 export interface WalkerWorld {
   heightAt(x: number, z: number): number | null;
   isCollisionReady(x: number, z: number): boolean;
+  /** Belaghöhe über Gelände (Straße, Gehweg). */
+  surfaceLift?(x: number, z: number): number;
 }
 
 const GRAVITY = new Vector3(0, -18, 0);
@@ -22,6 +25,9 @@ export class Walker {
   readonly figure: Figure;
   readonly velocity = new Vector3();
   yaw = 0;
+  /** Träge Laufgeschwindigkeit (m/s): Anlaufen, Auslaufen und Richtungswechsel brauchen einen Moment. */
+  private moveX = 0;
+  private moveZ = 0;
   frozen = true;
   /** Steht auf dem Boden (für die Animation). */
   grounded = true;
@@ -99,7 +105,10 @@ export class Walker {
     }
     const { mx, mz, len } = cameraRelativeMove(input.moveX, input.moveY, camYaw);
     const speed = input.fast ? FAST_SPEED : WALK_SPEED;
-    if (len > 0.05) this.yaw = Math.atan2(mx, mz);
+    if (len > 0.05) this.yaw += wrapAngle(Math.atan2(mx, mz) - this.yaw) * smoothFactor(12, dt);
+    const inertia = smoothFactor(len > 0.05 ? 7 : 11, dt);
+    this.moveX += (mx * speed - this.moveX) * inertia;
+    this.moveZ += (mz * speed - this.moveZ) * inertia;
     if (input.fast || !this.cc) {
       p.x += mx * speed * dt;
       p.z += mz * speed * dt;
@@ -108,8 +117,14 @@ export class Walker {
       this.grounded = true;
       this.cc?.setPosition(new Vector3(p.x, p.y + 0.9, p.z));
     } else {
-      this.stepPhysics(dt, mx * speed, mz * speed, camYaw);
+      this.stepPhysics(dt, this.moveX, this.moveZ, camYaw);
     }
+    // Füße auf den Belag stellen (Bordstein als weiche Stufe), in der Luft unverändert
+    let lift = this.world.surfaceLift?.(p.x, p.z) ?? 0;
+    // Die Kapsel schwebt am Boden gut 10 cm über dem Gelände (Kontaktabstand der Physik)
+    const hover = p.y - (this.world.heightAt(p.x, p.z) ?? p.y);
+    if (Math.abs(hover) < 0.3) lift -= hover;
+    this.figure.model.position.y += (lift - this.figure.model.position.y) * smoothFactor(14, dt);
     this.applyRotation();
   }
 

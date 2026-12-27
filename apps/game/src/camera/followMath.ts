@@ -44,6 +44,6 @@ export function chaseAlpha(
 }
 
 /** Kameraabstand beim Fahren: wächst mit der Geschwindigkeit (m/s). */
-export function zoomForSpeed(speed: number, min = 7, max = 14): number {
+export function zoomForSpeed(speed: number, min = 6.2, max = 11): number {
   return Math.min(max, Math.max(min, min + Math.abs(speed) * 0.28));
 }

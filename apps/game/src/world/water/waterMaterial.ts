@@ -1,7 +1,7 @@
 import { ShaderMaterial } from '@babylonjs/core/Materials/shaderMaterial';
 import type { Scene } from '@babylonjs/core/scene';
-import { LIGHTING_GLSL, LIGHTING_UNIFORMS } from '../shaders/lighting.glsl.ts';
-import { NOISE_GLSL } from '../shaders/noise.glsl.ts';
+import { LIGHTING_GLSL, LIGHTING_SAMPLERS, LIGHTING_UNIFORMS } from '../shaders/lighting.glsl.ts';
+import { NOISE_TEX_GLSL } from '../shaders/noise.glsl.ts';
 
 const VERTEX = /* glsl */ `
 precision highp float;
@@ -39,7 +39,7 @@ varying float vDepth;
 uniform float time;
 uniform vec3 cameraPosition;
 ${LIGHTING_GLSL}
-${NOISE_GLSL}
+${NOISE_TEX_GLSL}
 void main(void) {
   float flowing = vUV2.y;
   float hw = vUV2.x;
@@ -54,12 +54,12 @@ void main(void) {
   vec3 shallow = vec3(0.22, 0.36, 0.34);
   float shore = flowing > 0.5 ? smoothstep(0.5, 1.0, abs(vUV.x) / max(hw, 0.5)) : 0.0;
   vec3 col = mix(deep, shallow, shore * 0.8 + h * 0.12);
-  vec3 lit = col * kcLight(n);
+  vec3 lit = col * kcLit(n, kcShadow(vWorldPos, n));
   vec3 v = normalize(cameraPosition - vWorldPos);
   vec3 hv = normalize(-KC_SUN_DIR + v);
   float spec = pow(max(dot(n, hv), 0.0), 90.0) * 0.8;
   float fres = pow(1.0 - max(dot(v, vec3(0.0, 1.0, 0.0)), 0.0), 3.0);
-  lit += vec3(spec) + KC_HORIZON * fres * 0.25;
+  lit += vec3(spec) + kcSky(reflect(-v, n)) * fres * 0.45;
   gl_FragColor = vec4(kcFinish(lit, vDepth), 1.0);
 }`;
 
@@ -72,6 +72,7 @@ export function createWaterMaterial(scene: Scene): ShaderMaterial {
     {
       attributes: ['position', 'normal', 'uv', 'uv2'],
       uniforms: ['world', 'view', 'viewProjection', 'cameraPosition', 'time', ...LIGHTING_UNIFORMS],
+      samplers: LIGHTING_SAMPLERS,
     },
   );
   m.setFloat('time', 0);

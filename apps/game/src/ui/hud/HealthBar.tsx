@@ -1,9 +1,9 @@
 import { useGameStore } from '../../state/store.ts';
 import { healthColor } from '../../damage/stages.ts';
 
-const COLORS = { green: '#4cc36b', yellow: '#f2c230', red: '#e8443a' } as const;
+const COLORS = { green: '#5f9e63', yellow: '#d0a13a', red: '#c0453a' } as const;
 
-/** Zustand des Fahrzeugs als Balken mit Schraubenschlüssel (grün -> gelb -> rot), ohne Zahlen. */
+/** Zustand des Fahrzeugs als schmaler Balken unter der Minikarte (grün -> gelb -> rot), dazu das Tempo. */
 export function HealthBar() {
   const { mode, vehicleHealth, speedKmh } = useGameStore((s) => s.play);
   if (mode !== 'driving') return null;
@@ -11,13 +11,12 @@ export function HealthBar() {
   const color = COLORS[tone];
   return (
     <div
-      className="healthbar panel"
+      className="healthbar"
       role="meter"
       aria-label="Fahrzeugzustand"
       aria-valuenow={Math.round(vehicleHealth * 100)}
       data-tone={tone}
     >
-      <span className="wrench">🔧</span>
       <div className="bar">
         <div className="fill" style={{ width: `${Math.max(0, vehicleHealth) * 100}%`, background: color }} />
       </div>

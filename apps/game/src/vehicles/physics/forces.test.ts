@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { brakeForce, dragForce, driveForce, lateralForce, pedalsFrom, steerAngle, suspensionForce } from './forces.ts';
+import {
+  brakeForce,
+  dragForce,
+  driveForce,
+  lateralForce,
+  pedalsFrom,
+  rearGrip,
+  steerAngle,
+  suspensionForce,
+} from './forces.ts';
 
 describe('Fahrzeugkräfte', () => {
   it('Federkraft: Feder + Dämpfer, nie ziehend, ohne Kontakt 0', () => {
@@ -36,7 +45,8 @@ describe('Fahrzeugkräfte', () => {
 
   it('Seitenhalt wirkt entgegen und ist durch die Radlast begrenzt', () => {
     expect(lateralForce(1, 9, 3000, 250)).toBeCloseTo(-2250);
-    expect(lateralForce(10, 9, 3000, 250)).toBeCloseTo(-3600);
+    expect(lateralForce(10, 9, 3000, 250)).toBeCloseTo(-2700); // rutscht: Gleitreibung
+    expect(lateralForce(3, 9, 1000, 250)).toBeCloseTo(-1200); // Haftgrenze
     expect(lateralForce(10, 9, 0, 250)).toBeCloseTo(0);
   });
 
@@ -56,5 +66,14 @@ describe('Fahrzeugkräfte', () => {
     expect(pedalsFrom(0, 1, 0)).toEqual({ throttle: -1, brake: 0 });
     expect(pedalsFrom(0, 1, 10)).toEqual({ throttle: 0, brake: 1 });
     expect(pedalsFrom(1, 0, -3)).toEqual({ throttle: 0, brake: 1 });
+  });
+});
+
+describe('Heck beim Bremsen in der Kurve', () => {
+  it('bricht nur bei Tempo, Lenkung und voller Bremse aus', () => {
+    expect(rearGrip(1, 1, 15)).toBeCloseTo(0.4);
+    expect(rearGrip(0, 1, 15)).toBe(1);
+    expect(rearGrip(1, 0, 15)).toBe(1);
+    expect(rearGrip(1, 1, 2)).toBe(1);
   });
 });

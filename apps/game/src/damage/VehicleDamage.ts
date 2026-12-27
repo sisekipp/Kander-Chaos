@@ -9,6 +9,7 @@ import {
 import type { Observer } from '@babylonjs/core/Misc/observable';
 import type { Scene } from '@babylonjs/core/scene';
 import type { Vehicle } from '../vehicles/Vehicle.ts';
+import { BodyDents } from './BodyDents.ts';
 import { GROUP, DEBRIS_COLLIDES } from '../vehicles/physics/collisionGroups.ts';
 import type { PhysicsBudget } from '../engine/physics/budget/index.ts';
 import type { Particles } from '../engine/fx/particles.ts';
@@ -61,9 +62,12 @@ export class VehicleDamage {
     const d = this.state.hit(performance.now(), kmh, partner);
     if (d <= 0) return;
     this.vehicle.health = this.state.health;
+    if (partner !== 'prop') (this.dents ??= new BodyDents(this.vehicle.sim.model)).hit(at, kmh);
     if (kmh > 25) this.fx.burst(at, 'sparks', 20);
     this.refresh();
   }
+
+  private dents: BodyDents | null = null;
 
   private refresh(): void {
     const m = this.vehicle.sim.model;

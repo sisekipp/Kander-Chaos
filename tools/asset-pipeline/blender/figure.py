@@ -1,5 +1,5 @@
 """
-Spielfigur für Kandern Chaos (freundliches Low-Poly-Kind, ≈ 1,45 m), Blender-Kommandozeile:
+Spielfigur für Kandern Chaos (Jugendlicher, 1,64 m, natürliche Proportionen), Blender-Kommandozeile:
 
     blender -b --python-exit-code 1 -P tools/asset-pipeline/blender/figure.py -- assets/own
 
@@ -16,6 +16,9 @@ from figanim import CLIP_SPEEDS, CLIPS, bake_actions  # noqa: E402
 from figkit import build_body, reset, rig  # noqa: E402
 
 OUT = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "assets/own"
+
+
+HEIGHT = 1.64
 
 
 def export(arm, mesh, name):
@@ -38,9 +41,9 @@ def export(arm, mesh, name):
 
 def main():
     reset()
-    body, bones = build_body(dict(h=1.45, hair="short", legs="long", sleeves="short", head=1.3, width=1.1, limb=1.3))
+    body, bones = build_body(dict(h=HEIGHT, hair="short", legs="long", sleeves="short"))
     arm, mesh, tris = rig(body, bones, "figure")
-    bake_actions(arm, CLIPS)
+    bake_actions(arm, CLIPS, scale=HEIGHT / 1.45)
     export(arm, mesh, "figure-kid")
     print(f"[modelle] figure-kid: {tris} Dreiecke, Animationen {sorted(CLIPS)}, Geschwindigkeiten {CLIP_SPEEDS}")
 

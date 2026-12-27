@@ -1,6 +1,7 @@
 import { Vector3 } from '@babylonjs/core/Maths/math.vector';
 import type { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera';
 import type { Scene } from '@babylonjs/core/scene';
+import { physicsClearance } from '../camera/clearance.ts';
 import { CameraRig } from '../camera/CameraRig.ts';
 import type { Vehicle } from '../vehicles/Vehicle.ts';
 import { Walker, type WalkerWorld } from './Walker.ts';
@@ -22,7 +23,7 @@ export interface VehicleHost {
   setDriven(v: Vehicle | null): void;
 }
 
-const CAMERA_OFFSET = new Vector3(0, 1.5, 0);
+const CAMERA_OFFSET = new Vector3(0, 1.55, 0);
 const DRIVE_CAMERA_OFFSET = new Vector3(0, 1.2, 0);
 
 /** Spieler-Zustandsmaschine: zu Fuß ↔ fahrend; verbindet Figur, Fahrzeug, Kamera und Messfahrt. */
@@ -52,7 +53,7 @@ export class PlayerController {
     this.unsubVariant = useGameStore.subscribe((st) => {
       if (st.figureVariant !== this.walker.figure.variant) this.walker.figure.setVariant(st.figureVariant);
     });
-    this.rig = new CameraRig(camera);
+    this.rig = new CameraRig(camera, usePhysics ? physicsClearance(scene) : undefined);
     this.rig.jumpTo(start.add(CAMERA_OFFSET));
   }
 
@@ -111,6 +112,12 @@ export class PlayerController {
     if (this.vehicle) this.leaveVehicle(true);
     this.walker.placeAt(x, z);
     this.rig.jumpTo(this.walker.position.add(CAMERA_OFFSET));
+  }
+
+  /** Figur und Kamera in eine Richtung drehen (Spielstart). */
+  face(yaw: number): void {
+    this.walker.yaw = yaw;
+    this.rig.lookAlong(yaw);
   }
 
   enter(v: Vehicle): void {

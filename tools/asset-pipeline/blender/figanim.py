@@ -73,9 +73,9 @@ NPC_CLIPS = {
     ]),
 }
 
-# Natürliche Geschwindigkeit (m/s) bei speedRatio 1 für eine Figur der Größe 1,45 m: 2 Schritte je Zyklus,
+# Natürliche Geschwindigkeit (m/s) bei speedRatio 1 für die Spielfigur (1,64 m): 2 Schritte je Zyklus,
 # Schrittweite = 2 · Beinlänge · sin(Schwenkwinkel).
-LEG = 0.68
+LEG = 0.79
 
 
 def clip_speed(swing_deg, frames):

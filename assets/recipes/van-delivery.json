@@ -3,7 +3,8 @@
   "kind": "vehicle",
   "source": "own/van-delivery.glb",
   "colorZones": {
-    "paint": ["paint"]
+    "paint": ["paint"],
+    "glass": ["glass"]
   },
   "vehicle": {
     "vehicleKind": 0,

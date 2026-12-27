@@ -1,13 +1,12 @@
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
-import type { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
+import type { Material } from '@babylonjs/core/Materials/material';
 import { PhysicsBody } from '@babylonjs/core/Physics/v2/physicsBody';
 import { PhysicsShapeMesh } from '@babylonjs/core/Physics/v2/physicsShape';
 import { PhysicsMotionType } from '@babylonjs/core/Physics/v2/IPhysicsEnginePlugin';
 import type { Scene } from '@babylonjs/core/scene';
 import type { ModelRegistry } from '../../assets/ModelRegistry.ts';
-import { createVertexColorMaterial } from '../../engine/procedural/PartKit.ts';
 import type { BuiltTile } from '../protocol.ts';
 import type { TileLayer } from '../tiles/layers.ts';
 import type { TileState } from '../tiles/TileState.ts';
@@ -21,7 +20,6 @@ import { groundFor, landmarkModelId, rotationY, tileOfLandmark, type LandmarkInf
 export class LandmarkLayer implements TileLayer {
   readonly name = 'landmarks';
   private readonly byTile = new Map<string, LandmarkInfo[]>();
-  private readonly material: StandardMaterial;
   /** Platzierte Wahrzeichen (für Tests und Debug): ID -> Wurzelknoten. */
   readonly placed = new Map<string, TransformNode>();
 
@@ -31,6 +29,8 @@ export class LandmarkLayer implements TileLayer {
     landmarks: LandmarkInfo[],
     tileSize: number,
     private readonly physics: boolean,
+    /** Gemeinsames Material aller Wahrzeichen (gehört `WorldMaterials`). */
+    private readonly material: Material,
   ) {
     for (const l of landmarks) {
       const key = tileOfLandmark(l, tileSize);
@@ -38,7 +38,6 @@ export class LandmarkLayer implements TileLayer {
       list.push(l);
       this.byTile.set(key, list);
     }
-    this.material = createVertexColorMaterial(scene, 'landmark-mat');
   }
 
   /** Wahrzeichen mit Modell im Kern oder in der Region (Regionsmodelle werden bei Bedarf nachgeladen). */
@@ -132,6 +131,6 @@ export class LandmarkLayer implements TileLayer {
   }
 
   dispose(): void {
-    this.material.dispose();
+    this.placed.clear();
   }
 }

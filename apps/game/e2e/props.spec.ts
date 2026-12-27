@@ -93,7 +93,8 @@ test('Auto mit 30 km/h gegen Mülleimer: Mülleimer fliegt weg, Auto fährt weit
     const propsBefore = w.budget.countOf('prop');
     let maxKmh = 0,
       kmhAtEnd = 0;
-    for (let i = 0; i < 25; i++) {
+    // nach Weg statt nach Zeit: ohne Grafikkarte läuft die Simulation langsamer als die Uhr
+    for (let i = 0; i < 150 && Math.hypot(v.position.x - sx, v.position.z - sz) < 19; i++) {
       kc.input.gas = true;
       await new Promise((r) => setTimeout(r, 100));
       maxKmh = Math.max(maxKmh, v.forwardSpeed * 3.6);

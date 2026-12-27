@@ -36,6 +36,8 @@ export interface TileManagerOptions {
 export class TileManager {
   readonly planner: StreamingPlanner;
   private readonly layers: TileLayer[] = [];
+  /** Belaghöhe über Gelände (Straßen, Gehwege); setzt die Welt. */
+  surfaceLift: (x: number, z: number) => number = () => 0;
   private readonly registry = new LayerRegistry();
   private readonly loaded = new Map<string, TileState>();
   private readonly staging = new Map<string, TileState>();

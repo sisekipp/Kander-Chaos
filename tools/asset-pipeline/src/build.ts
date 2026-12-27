@@ -61,7 +61,7 @@ export async function buildModels(): Promise<{ ok: boolean; messages: string[] }
     if (r.scale !== undefined && r.scale !== 1)
       scaleScene(doc, typeof r.scale === 'number' ? [r.scale, r.scale, r.scale] : r.scale);
     const dims = r.vehicle ? vehicleDims(doc, r.vehicle.wheels, r.vehicle.seat) : null;
-    if (r.kind === 'npc') mergeSkinnedPrimitives(doc); // ein Primitiv = ein Draw Call
+    if (r.kind !== 'landmark') mergePrimitives(doc); // ein Primitiv = ein Draw Call
     await optimizeDocument(doc);
     // Nach der Optimierung backen: die Quantisierung verrechnet ihre Skalierung in die inversen Bindematrizen
     const vat = r.kind === 'npc' ? await bakeNpc(doc, r.id) : null;
@@ -111,7 +111,7 @@ export async function buildModels(): Promise<{ ok: boolean; messages: string[] }
  * Primitive mit gleichem Material je Mesh zu einem verbinden. `join()` von gltf-transform überspringt Meshes mit
  * Skelett; die Gelenke/Gewichte bleiben hier pro Vertex erhalten, deshalb ist das Verbinden sicher.
  */
-export function mergeSkinnedPrimitives(doc: Document): void {
+export function mergePrimitives(doc: Document): void {
   for (const mesh of doc.getRoot().listMeshes()) {
     const byMat = new Map<unknown, ReturnType<typeof mesh.listPrimitives>>();
     for (const p of mesh.listPrimitives()) byMat.set(p.getMaterial(), [...(byMat.get(p.getMaterial()) ?? []), p]);

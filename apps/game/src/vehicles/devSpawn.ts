@@ -21,6 +21,7 @@ export function devSpawnVehicle(
   const pos = new Vector3(x, (world.tiles.heightAt(x, z) ?? p.y) + 1.2, z);
   const built = buildVehicle(game.scene, kind, Date.now());
   const v = new RaycastVehicle(game.scene, built.spec, built.model, pos, h);
+  v.surfaceLift = (x, z) => world.tiles.surfaceLift(x, z);
   v.setDynamic(true);
   v.debug = world.debug;
   game.scene.onBeforePhysicsObservable.add(() => v.step(1 / 60));

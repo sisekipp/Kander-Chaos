@@ -1,5 +1,5 @@
 """
-NPC-Figuren für Kandern Chaos (Kinder, Erwachsene, Ältere; stilisiert, ohne Logos), Blender-Kommandozeile:
+NPC-Figuren für Kandern Chaos (Kinder, Erwachsene, Ältere; natürliche Proportionen, ohne Logos), Blender-Kommandozeile:
 
     blender -b --python-exit-code 1 -P tools/asset-pipeline/blender/npcs.py -- assets/own
 
@@ -18,23 +18,22 @@ from figure import export  # noqa: E402
 
 # Kleidung je Figur: Materialnamen bleiben `shirt`/`pants`/`hair`, nur die Farben ändern sich
 NPCS = [
-    ("npc-kid-girl", dict(h=1.30, hair="pony", legs="skirt", head=1.3, limb=1.25),
-     dict(shirt=(0.95, 0.55, 0.70), pants=(0.30, 0.45, 0.75), hair=(0.80, 0.60, 0.30))),
-    ("npc-kid-boy", dict(h=1.35, hair="short", legs="shorts", head=1.3, limb=1.25, cap=True),
-     dict(shirt=(0.30, 0.70, 0.40), pants=(0.25, 0.25, 0.30), hair=(0.20, 0.13, 0.08), cap=(0.20, 0.40, 0.85))),
-    ("npc-teen", dict(h=1.62, hair="long", legs="long", sleeves="long", head=1.1, limb=1.1),
-     dict(shirt=(0.15, 0.15, 0.18), pants=(0.35, 0.45, 0.65), hair=(0.12, 0.09, 0.07))),
-    ("npc-woman", dict(h=1.68, hair="bun", legs="skirt", head=1.0, limb=1.05),
-     dict(shirt=(0.85, 0.30, 0.25), pants=(0.20, 0.25, 0.40), hair=(0.55, 0.30, 0.15))),
-    ("npc-man", dict(h=1.80, hair="short", legs="long", head=1.0, width=1.1, limb=1.1, beard=True),
-     dict(shirt=(0.35, 0.50, 0.80), pants=(0.40, 0.33, 0.25), hair=(0.30, 0.20, 0.12))),
-    ("npc-worker", dict(h=1.78, hair="short", legs="long", sleeves="long", head=1.0, width=1.15, limb=1.15, cap=True),
-     dict(shirt=(0.98, 0.55, 0.10), pants=(0.20, 0.30, 0.45), hair=(0.15, 0.12, 0.10), cap=(0.95, 0.85, 0.20))),
-    ("npc-grandma", dict(h=1.58, hair="bun", legs="skirt", sleeves="long", head=1.05, width=1.1, belly=0.03),
-     dict(shirt=(0.55, 0.35, 0.60), pants=(0.35, 0.30, 0.40), hair=(0.85, 0.85, 0.88))),
-    ("npc-grandpa", dict(h=1.70, hair="bald", legs="long", sleeves="long", head=1.05, width=1.15, belly=0.06,
-                         beard=True, cap=True),
-     dict(shirt=(0.45, 0.55, 0.40), pants=(0.30, 0.30, 0.32), hair=(0.80, 0.80, 0.82), cap=(0.35, 0.30, 0.25))),
+    ("npc-kid-girl", dict(h=1.30, hair="pony", legs="skirt", female=True),
+     dict(shirt=(0.62, 0.38, 0.42), pants=(0.16, 0.22, 0.36), hair=(0.42, 0.27, 0.12), shoes=(0.55, 0.52, 0.50))),
+    ("npc-kid-boy", dict(h=1.36, hair="short", legs="shorts", cap=True),
+     dict(shirt=(0.20, 0.36, 0.26), pants=(0.24, 0.22, 0.18), hair=(0.16, 0.10, 0.06), cap=(0.12, 0.18, 0.32))),
+    ("npc-teen", dict(h=1.66, hair="long", sleeves="long", female=True, jacket=True),
+     dict(shirt=(0.10, 0.11, 0.13), pants=(0.17, 0.23, 0.34), hair=(0.10, 0.06, 0.04), shoes=(0.60, 0.58, 0.55))),
+    ("npc-woman", dict(h=1.69, hair="bun", legs="skirt", female=True, sleeves="long"),
+     dict(shirt=(0.46, 0.15, 0.13), pants=(0.10, 0.12, 0.17), hair=(0.24, 0.12, 0.06), shoes=(0.12, 0.07, 0.05))),
+    ("npc-man", dict(h=1.82, hair="short", width=1.08, limb=1.06, beard=True, sleeves="long", jacket=True),
+     dict(shirt=(0.16, 0.20, 0.24), pants=(0.24, 0.19, 0.13), hair=(0.14, 0.09, 0.055), shoes=(0.16, 0.10, 0.06))),
+    ("npc-worker", dict(h=1.79, hair="short", width=1.12, limb=1.1, sleeves="long", cap=True, jacket=True),
+     dict(shirt=(0.62, 0.27, 0.05), pants=(0.11, 0.14, 0.20), hair=(0.10, 0.08, 0.06), cap=(0.60, 0.46, 0.08), inner=(0.30, 0.31, 0.32))),
+    ("npc-grandma", dict(h=1.60, hair="bun", legs="skirt", sleeves="long", width=1.08, belly=0.02, female=True, jacket=True),
+     dict(shirt=(0.32, 0.24, 0.36), pants=(0.20, 0.18, 0.22), hair=(0.60, 0.59, 0.58), shoes=(0.14, 0.09, 0.07))),
+    ("npc-grandpa", dict(h=1.72, hair="bald", sleeves="long", width=1.1, belly=0.03, beard=True, cap=True, jacket=True),
+     dict(shirt=(0.25, 0.29, 0.20), pants=(0.17, 0.16, 0.15), hair=(0.56, 0.55, 0.54), cap=(0.20, 0.17, 0.13), shoes=(0.13, 0.08, 0.05))),
 ]
 
 NPC_SET = {k: CLIPS[k] for k in ("idle", "walk", "run")} | NPC_CLIPS

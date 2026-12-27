@@ -1,17 +1,14 @@
-import { BakedVertexAnimationManager } from '@babylonjs/core/BakedVertexAnimation/bakedVertexAnimationManager';
-import { Constants } from '@babylonjs/core/Engines/constants';
-import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
+import type { BakedVertexAnimationManager } from '@babylonjs/core/BakedVertexAnimation/bakedVertexAnimationManager';
+import type { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
 import { Matrix } from '@babylonjs/core/Maths/math.vector';
 import type { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
-import '@babylonjs/core/Meshes/thinInstanceMesh';
 import type { Observer } from '@babylonjs/core/Misc/observable';
 import type { Scene } from '@babylonjs/core/scene';
 import type { ModelRegistry } from '../../assets/ModelRegistry.ts';
 import { createVertexColorMaterial } from '../../engine/procedural/PartKit.ts';
+import { loadVatFigure } from '../vatFigure.ts';
 import { previewLayout, vatSettings } from './layout.ts';
-
-const BASE_URL = import.meta.env.BASE_URL;
 
 /**
  * Testansicht der NPC-Figuren (Design D6): alle Figurmodelle nebeneinander, Animationen aus der gebackenen
@@ -41,35 +38,9 @@ export class NpcPreview {
     await Promise.all(
       ids.map(async (id) => {
         const vat = registry.entry(id).vat!;
-        const res = await fetch(`${BASE_URL}models/${vat.file}`);
-        if (!res.ok) throw new Error(`Animationstextur ${vat.file} fehlt (HTTP ${res.status})`);
-        const data = new Uint16Array(await res.arrayBuffer());
-        const tex = new RawTexture(
-          data,
-          vat.width,
-          vat.height,
-          Constants.TEXTUREFORMAT_RGBA,
-          scene,
-          false,
-          false,
-          Constants.TEXTURE_NEAREST_SAMPLINGMODE,
-          Constants.TEXTURETYPE_HALF_FLOAT,
-        );
-        const manager = new BakedVertexAnimationManager(scene);
-        manager.texture = tex;
-        preview.textures.push(tex);
+        const { mesh, texture, manager } = await loadVatFigure(scene, registry, id, root, material);
+        preview.textures.push(texture);
         preview.managers.push(manager);
-        const inst = registry.instantiate(id, `npc-${id}`);
-        for (const n of inst.rootNodes) n.parent = root;
-        const mesh = inst.rootNodes
-          .flatMap((n) => n.getChildMeshes(false))
-          .find((m) => m.getTotalVertices() > 0 && m.skeleton) as Mesh | undefined;
-        if (!mesh) throw new Error(`NPC ${id}: kein Mesh mit Skelett`);
-        mesh.material?.dispose();
-        mesh.material = material;
-        mesh.hasVertexAlpha = false;
-        mesh.isPickable = false;
-        mesh.bakedVertexAnimationManager = manager;
         // Plätze dieses Modells: Lage im glTF-Raum des Modells (der Wurzelknoten spiegelt x)
         const mine = slots.filter((s) => s.model === id);
         const matrices = new Float32Array(mine.length * 16);
@@ -80,7 +51,6 @@ export class NpcPreview {
         });
         mesh.thinInstanceSetBuffer('matrix', matrices, 16);
         mesh.thinInstanceSetBuffer('bakedVertexAnimationSettingsInstanced', settings, 4);
-        mesh.alwaysSelectAsActiveMesh = true;
         preview.meshes.push(mesh);
       }),
     );

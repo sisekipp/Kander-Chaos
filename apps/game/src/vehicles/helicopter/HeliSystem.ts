@@ -6,6 +6,7 @@ import type { PhysicsEngine } from '@babylonjs/core/Physics/v2/physicsEngine';
 import type { Scene } from '@babylonjs/core/scene';
 import type { ModelRegistry } from '../../assets/ModelRegistry.ts';
 import { createVertexColorMaterial } from '../../engine/procedural/PartKit.ts';
+import { DRIVE_ZOOM } from '../../camera/CameraRig.ts';
 import { fullDetailFor } from '../../fly/detailRule.ts';
 import type { FlyFocus } from '../../fly/FlyController.ts';
 import { input } from '../../player/input.ts';
@@ -113,7 +114,7 @@ export class HeliSystem {
       ) ?? exitPoints(a.state.x, a.state.z, a.state.heading)[0];
     this.active = null;
     this.player.walker.figure.setVisible(true);
-    this.player.rig.zoom = { min: 7, max: 14 };
+    this.player.rig.zoom = { ...DRIVE_ZOOM };
     this.player.rig.setMode('walk');
     this.player.resume({ x: spot[0], z: spot[1] });
     useGameStore.getState().setHeli(false);

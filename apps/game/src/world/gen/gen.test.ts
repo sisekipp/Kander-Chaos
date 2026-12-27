@@ -9,6 +9,7 @@ import {
   type TileData,
 } from '@kandern/world-format';
 import { buildTerrain } from './terrainGen.ts';
+import { Facade } from './palette.ts';
 import { buildBuildings } from './buildings/index.ts';
 import {
   SPECIES_COUNT,
@@ -115,6 +116,7 @@ describe('Gebäude-Generator', () => {
     for (let v = 0; v < g.positions.length / 3; v++) {
       const ny = g.normals[v * 3 + 1];
       if (Math.abs(ny) > 0.01) continue; // nur Wände
+      if (g.uvs2![v * 2] % 100 === Facade.Plain) continue; // Kästen (Rinne, First, Schornstein) haben auch Innenseiten
       const dx = g.positions[v * 3] - 106,
         dz = g.positions[v * 3 + 2] - 104;
       expect(dx * g.normals[v * 3] + dz * g.normals[v * 3 + 2]).toBeGreaterThan(0);
