@@ -12,6 +12,7 @@ const lm = (ux: number, uz: number): LandmarkInfo => ({
   ux,
   uz,
   footprint: [-15, -6, 15, -6, 15, 6, -15, 6],
+  height: 20,
   wallHeight: 10,
   roofHeight: 6,
   levels: 1,

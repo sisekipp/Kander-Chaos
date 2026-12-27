@@ -4,6 +4,8 @@
 export interface LandmarkInfo {
   id: string;
   name: string;
+  /** Gesamthöhe (m). */
+  height: number;
   style: string;
   detail: string | null;
   buildingId: number | null;

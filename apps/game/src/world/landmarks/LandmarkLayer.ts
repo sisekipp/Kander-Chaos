@@ -12,6 +12,9 @@ import type { TileLayer } from '../tiles/layers.ts';
 import type { TileState } from '../tiles/TileState.ts';
 import { groundFor, landmarkModelId, rotationY, tileOfLandmark, type LandmarkInfo } from './placement.ts';
 
+/** Ab dieser Höhe (m) ragt ein Bau in den Flugraum ohne volle Detailstufe: Kollision auch in Ring 1. */
+const TOWER_HEIGHT = 60;
+
 /**
  * Wahrzeichen in Ring-0- und Ring-1-Kacheln (Design D7), damit sie auch im Flug zu sehen sind: Modell aus der
  * Registry an Grundrissmitte, Längsachse und Fußpunkt aus dem DGM; der Worker lässt das generierte Gebäude dort
@@ -72,7 +75,7 @@ export class LandmarkLayer implements TileLayer {
     }
     return list
       .filter((l) => this.registry.ensure(landmarkModelId(l), 0))
-      .map((l) => () => this.place(tile, l, b.ring === 0));
+      .map((l) => () => this.place(tile, l, b.ring === 0 || l.height >= TOWER_HEIGHT));
   }
 
   private place(tile: TileState, l: LandmarkInfo, near: boolean): void {
